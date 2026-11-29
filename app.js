@@ -506,7 +506,7 @@ function conn(ip){
  cur=raw;renderVenues();
  const f=$("fr");
  if(demo){f.removeAttribute("src");f.srcdoc=DEMO}else{f.removeAttribute("srcdoc");f.src=u}
- $("rm").style.display="";$("rmt").textContent=demo?"Demó remote":u;setFull(false);document.body.classList.add("rmon");
+ $("rm").style.display="";$("rmt").textContent=demo?"Demó remote":u;setFull(false);document.body.classList.add("rmon");wakeOn();
  S.set.lastRem=raw;save();
  const vn=S.venues.find(v=>v.ip===raw);$("rmn").textContent=demo?"Demó":vn?vn.n:"Egyszeri";$("rmi").textContent=demo?"demo":raw;
  /* a böngészők az https oldalba ágyazott http tartalmat letilthatják, ilyenkor az Új lapon gomb marad */
@@ -527,9 +527,15 @@ $("cn").onclick=()=>conn($("ip").value);
 $("nt").onclick=()=>{const u=url($("ip").value);u?window.open(u,"_blank"):toast("Add meg az IP címet")};
 $("rmc").onclick=()=>setFull(false);
 $("rmf").onclick=()=>setFull(true);
+/* amíg a remote nyitva van, a képernyő ne aludjon el (Screen Wake Lock; ahol nincs, ott csendben kimarad) */
+let wakeL=null;
+async function wakeOn(){try{if("wakeLock" in navigator&&!wakeL&&document.visibilityState==="visible"){wakeL=await navigator.wakeLock.request("screen");wakeL.addEventListener("release",()=>{wakeL=null})}}catch(e){wakeL=null}}
+function wakeOff(){const w=wakeL;wakeL=null;if(w)w.release().catch(()=>{})}
+/* appváltás után a rendszer elengedi, visszatéréskor újra kérjük */
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&document.body.classList.contains("rmon"))wakeOn()});
 function resetRemote(){
  const f=$("fr");f.removeAttribute("srcdoc");f.src="about:blank";
- $("rm").style.display="none";setFull(false);document.body.classList.remove("rmon");cur="";$("ip").value="";$("rmt").textContent="";$("cnote").textContent="";
+ $("rm").style.display="none";setFull(false);document.body.classList.remove("rmon");wakeOff();cur="";$("ip").value="";$("rmt").textContent="";$("cnote").textContent="";
  renderVenues();toast("Remote bezárva");
 }
 $("rmx").onclick=async()=>{
@@ -1693,6 +1699,11 @@ if(puAny())setTimeout(()=>puSync().catch(()=>{}),3000);
    mi megy ma este, mikor van a következő táj; alul gyors elérés. Csempére koppintva a hozzá tartozó oldal nyílik. ---- */
 const HU_NAP=["vasárnap","hétfő","kedd","szerda","csütörtök","péntek","szombat"];
 const miIco=id=>{const m=document.querySelector(`.mi[data-go="${id}"] svg`);return m?m.outerHTML:""};
+/* a kezdőlapon alapból a Nagyszínház mai műsora látszik; "" = minden színpad */
+/* a Ma oldal négy gyorsgombja; alapból Remote, DMX, Színpad, Gépállás */
+const QK_NEV={"v-console":"Remote","v-calc":"Számoló","v-free":"Szabad DMX","v-shows":"Előadások","v-notes":"Jegyzetek"};
+function quickIds(){const q=S.set.quick;return Array.isArray(q)&&q.length===4&&q.every(k=>SLOT_NEV[k]&&k!=="v-ma")?q.slice():["v-console","v-dmx","v-rig","v-gep"]}
+function maSzGet(){return S.set.maSz===undefined?"Nagyszínház":S.set.maSz}
 function renderHome(){
  const d=new Date(),td=today(),now=d.getHours()*60+d.getMinutes();
  const nap=HU_NAP[d.getDay()],cap=nap[0].toUpperCase()+nap.slice(1);
@@ -1708,7 +1719,7 @@ function renderHome(){
  /* túlóra-egyenleg (perc) */
  const {m}=bzCalc(),tul=(m>0?"+":"")+bzH(m),C=2*Math.PI*36,fr=Math.max(.04,Math.min(1,Math.abs(m)/(40*60)));
  /* ma este: a következő mai előadás (ha már mind elkezdődött, a legutolsó) */
- const maSz=S.set.maSz||"",T=msMai().filter(t=>!maSz||t.sz===maSz).sort((a,b)=>(a.kezdes||"").localeCompare(b.kezdes||"")),tm=t=>bzMin(t.kezdes)??-1;
+ const maSz=maSzGet(),T=msMai().filter(t=>!maSz||t.sz===maSz).sort((a,b)=>(a.kezdes||"").localeCompare(b.kezdes||"")),tm=t=>bzMin(t.kezdes)??-1;
  const ev=T.find(t=>tm(t)>=now)||T[T.length-1];
  /* következő táj */
  const nx=S.shows.filter(s=>s.d&&s.d>=td).sort((a,b)=>(a.d+(a.t||"")).localeCompare(b.d+(b.t||"")))[0];
@@ -1720,7 +1731,7 @@ function renderHome(){
  const estW=ev?`<button class="w wide dark" data-go="v-musor"><span class="k">${miIco("v-musor")}Ma${tm(ev)>=17*60?" este":""} · ${esc(MS_ROV[ev.sz]||ev.sz)}</span><div class="ttl">${esc(ev.cim)}</div>
    <div class="s">${esc(ev.kezdes||"")}${T.length>1?` · ${T.length-1} további előadás ma`:""}</div></button>`
   :`<button class="w wide dark" data-go="v-musor"><span class="k">${miIco("v-musor")}Ma${maSz?" · "+esc(MS_ROV[maSz]||maSz):""}</span><div class="ttl">Ma nincs előadás</div><div class="s">A műsor a Műsor fülön</div></button>`;
- const Q=[["v-console","Remote"],["v-dmx","DMX"],["v-patch","Patch"],["v-map","Térkép"]];
+ const Q=quickIds().map(g=>[g,QK_NEV[g]||SLOT_NEV[g]||TT[g]]);
  $("mab").innerHTML=`<div class="hd"><span>${cap}</span><b>${datum}</b></div>
   <div class="gridw">
    <button class="w" data-go="v-beo"><span class="k">${miIco("v-beo")}Munka ma</span><div class="num">${esc(mBig)}</div><div class="s">${esc(mSub)}</div></button>
@@ -2004,8 +2015,10 @@ $("nox").addEventListener("click",e=>{
 /* ---- Bér (új felület): a még ki nem fizetett összeg nagyban, tájak listája, új táj lapon, beállítások aloldalon ---- */
 let berPaid=false;
 const taxTxt=()=>S.tax.e?"EKHO":S.tax.u?"25 év alatti":"normál adózás";
+/* naptárlap-szerű dátum: hónap felül, nap középen, a hét napja alul */
+const BER_HO=["Jan","Feb","Már","Ápr","Máj","Jún","Júl","Aug","Szep","Okt","Nov","Dec"];
 function berRow(x){const d=new Date(x.d+"T12:00"),w=x.w||S.set.wage,g=tGross(x);
- return `<button class="tr${x.p?" paid":""}" data-tp="${x.id}"><div class="dd"><i>${isNaN(d)?"":MS_RN[d.getDay()]}</i><b>${isNaN(d)?"–":d.getDate()}</b></div><div class="tx"><b>${esc(x.n)}</b><span>${fm(x.g||0)} napidíj${x.h?" + "+String(x.h).replace(".",",")+" óra":""}${x.w?" ("+fm(w)+"/ó)":""}</span></div><div class="am">${Math.round(g).toLocaleString("hu-HU")}<small>≈ ${Math.round(net(g)).toLocaleString("hu-HU")} nettó</small></div></button>`}
+ return `<button class="tr${x.p?" paid":""}" data-tp="${x.id}"><div class="dd"><i>${isNaN(d)?"":BER_HO[d.getMonth()]}</i><b>${isNaN(d)?"–":d.getDate()}</b><em>${isNaN(d)?"":MS_RN[d.getDay()]}</em></div><div class="tx"><b>${esc(x.n)}</b><span>${fm(x.g||0)} napidíj${x.h?" + "+String(x.h).replace(".",",")+" óra":""}${x.w?" ("+fm(w)+"/ó)":""}</span></div><div class="am">${Math.round(g).toLocaleString("hu-HU")}<small>≈ ${Math.round(net(g)).toLocaleString("hu-HU")} nettó</small></div></button>`}
 function renderHours2(){
  const X=$("hx");if(!X)return;
  if(PG["v-hours"]==="set"){
@@ -2072,7 +2085,8 @@ function renderSet2(){
     <div class="drv"><div style="font-size:14px;color:var(--wtx2);line-height:1.4">Minden adat egy fájlban, a képekkel együtt. Visszatöltéskor a fájl tartalma kerül a mostani adatok helyére.</div><div class="row2 fb"></div></div></div>
    <div id="sxs-ertes" hidden>${subHead("Értesítések")}<div class="hint2 pstm"></div><div class="sg pug"></div></div>
    <div id="sxs-vedett" hidden>${subHead("Védett részek")}<div class="drv" style="margin-top:14px" data-tbox><div class="tstm"></div><div class="fl" style="margin:12px 0 0"><div><label>Jelszó</label><span class="pwm" style="flex:1"></span></div></div><div class="row2 vb"></div></div></div>
-   <div id="sxs-sav" hidden>${subHead("Alsó sáv")}<div class="hint2">Az első gomb a kezdőoldal. Mellettük a ••• mindig megmarad; ami nincs lent, az ott érhető el. Ha egy már lent lévőt választasz, a két gomb helyet cserél.</div><div class="sg barm"></div></div>`;
+   <div id="sxs-sav" hidden>${subHead("Alsó sáv")}<div class="hint2">Az első gomb a kezdőoldal. Mellettük a ••• mindig megmarad; ami nincs lent, az ott érhető el. Ha egy már lent lévőt választasz, a két gomb helyet cserél.</div><div class="sg barm"></div></div>
+   <div id="sxs-gyors" hidden>${subHead("Ma gyorsgombjai")}<div class="hint2">A Ma oldal alján lévő négy gomb. Ha egy már kiválasztottat választasz, a két gomb helyet cserél.</div><div class="sg barm"><div id="qbar"></div></div></div>`;
   const mv=(sel,to)=>{const n=typeof sel==="string"?$(sel):sel;if(n)X.querySelector(to).appendChild(n)};
   /* Mentés: Drive állapot, mentések listája, gombok; fájl gombjai */
   mv("gds",".gst");mv("gdl",".gl");mv("gdc",".gb");mv("gdo",".gb");mv("gdx",".gx");
@@ -2089,12 +2103,13 @@ function renderSet2(){
  }
  /* a kapcsolók állapota */
  X.querySelectorAll(".pug .tgr").forEach(r=>{const c=r.querySelector("input");r.querySelector(".tg").classList.toggle("on",c.checked);r.classList.toggle("dis",c.disabled)});
- const sub=PG["v-set"];["mentes","ertes","vedett","sav"].forEach(k=>{$("sxs-"+k).hidden=sub!==k});$("sxm").hidden=!!sub;
+ const sub=PG["v-set"];["mentes","ertes","vedett","sav","gyors"].forEach(k=>{$("sxs-"+k).hidden=sub!==k});
+ if(sub==="gyors"){const nev=k=>esc(document.querySelector(`.mi[data-go="${k}"] b`).textContent);$("qbar").innerHTML=quickIds().map((id,i)=>`<div><label>${i+1}. gomb</label><select data-qi="${i}">${Object.keys(SLOT_NEV).filter(k=>k!=="v-ma").map(k=>`<option value="${k}"${k===id?" selected":""}>${nev(k)}</option>`).join("")}</select></div>`).join("")}$("sxm").hidden=!!sub;
  if(sub)return;
  const gon=$("gdo").style.display!=="none",gl=($("gds").textContent||"").trim().split("\n").pop(),gs=gon?gl:"Nincs csatlakoztatva",pon=document.querySelectorAll("[data-pu]:checked").length,lk=!LOCK[""]()&&!LOCK.map()&&!LOCK.patch()&&!LOCK.vil();
  const th=document.documentElement.dataset.theme||"",sto=$("sto").textContent;
  $("sxm").innerHTML=`<div class="sh"><span>Mentés</span></div><div class="sg">${setRow("i-cloud","Google Drive",esc(gs||"Nincs csatlakoztatva"),"","mentes")}${setRow("i-file","Mentés fájlba","Minden adat egy fájlban, képekkel","","mentes")}</div>
-  <div class="sh"><span>Alkalmazás</span></div><div class="sg">${setRow("i-bell","Értesítések","",pon?pon+" bekapcsolva":"kikapcsolva","ertes")}${setRow("i-lock","Védett részek","",lk?"Feloldva":"Zárva","vedett")}${setRow("i-dock","Alsó sáv","",barIds().map(i=>SLOT_NEV[i]).join(" · "),"sav")}<button class="sr" data-sxmasz><span class="si">${SVG("i-ticket")}</span><div class="tx"><b>Kezdőlap műsora</b></div><span class="vv">${S.set.maSz?esc(MS_ROV[S.set.maSz]||S.set.maSz):"Minden színpad"}</span>${SVG("i-chev","ic ch")}</button>
+  <div class="sh"><span>Alkalmazás</span></div><div class="sg">${setRow("i-bell","Értesítések","",pon?pon+" bekapcsolva":"kikapcsolva","ertes")}${setRow("i-lock","Védett részek","",lk?"Feloldva":"Zárva","vedett")}${setRow("i-dock","Alsó sáv","",barIds().map(i=>SLOT_NEV[i]).join(" · "),"sav")}${setRow("i-grid","Ma gyorsgombjai","",quickIds().map(k=>QK_NEV[k]||SLOT_NEV[k]).join(" · "),"gyors")}<button class="sr" data-sxmasz><span class="si">${SVG("i-ticket")}</span><div class="tx"><b>Kezdőlap műsora</b></div><span class="vv">${maSzGet()?esc(MS_ROV[maSzGet()]||maSzGet()):"Minden színpad"}</span>${SVG("i-chev","ic ch")}</button>
    <div class="sr"><span class="si">${SVG("i-half")}</span><div class="tx"><b>Megjelenés</b></div><span class="seg4">${[["","Auto"],["light","Világos"],["dark","Sötét"]].map(([v,n])=>`<b class="${v===th?"on":""}" data-sxth="${v}">${n}</b>`).join("")}</span></div></div>
   <div class="sh"><span>Az app</span></div><div class="sg">${setRow("i-info","Pocket Theatre",esc(sto||"Az adatok ezen az eszközön tárolódnak"),esc(X.dataset.ver),"")}<a class="sr" href="adatvedelem.html" target="_blank" rel="noopener"><span class="si">${SVG("i-lock")}</span><div class="tx"><b>Adatkezelési tájékoztató</b></div>${SVG("i-chev","ic ch")}</a></div>`;
 }
@@ -2102,10 +2117,12 @@ PGR["v-set"]=renderSet2;
 $("sx").addEventListener("click",e=>{const g=e.target.closest("[data-sxgo]"),t=e.target.closest("[data-sxth]");
  if(g){subOpen("v-set",g.dataset.sxgo);return}
  if(e.target.closest("[data-sxmasz]")){const L=(MU?msSzinpadok():MS_SOR).map(k=>[k,MS_ROV[k]||k]);L.unshift(["","Minden színpad"]);
-  sheet({title:"Kezdőlap műsora",left:"",right:"Kész",body:`<div class="hint2" style="padding:0 6px 10px;color:var(--wmu);font-size:13px">A Ma oldalon melyik színpad mai előadása látszódjon.</div><div class="kv">${L.map(([k,n])=>`<button data-sxmz="${esc(k)}"><span style="color:var(--wtx)">${esc(n)}</span><b>${(S.set.maSz||"")===k?"✓":""}</b></button>`).join("")}</div>`,
+  sheet({title:"Kezdőlap műsora",left:"",right:"Kész",body:`<div class="hint2" style="padding:0 6px 10px;color:var(--wmu);font-size:13px">A Ma oldalon melyik színpad mai előadása látszódjon.</div><div class="kv">${L.map(([k,n])=>`<button data-sxmz="${esc(k)}"><span style="color:var(--wtx)">${esc(n)}</span><b>${maSzGet()===k?"✓":""}</b></button>`).join("")}</div>`,
    onOpen:B=>B.addEventListener("click",e=>{const b=e.target.closest("[data-sxmz]");if(b){S.set.maSz=b.dataset.sxmz;save();sheetClose();renderSet2();safe(renderHome)}})});return}
  if(t){const b=document.querySelector(`#thm [data-th="${t.dataset.sxth}"]`);if(b)b.click();renderSet2()}});
-$("sx").addEventListener("change",()=>setTimeout(renderSet2,50));
+$("sx").addEventListener("change",e=>{const q=e.target.closest("[data-qi]");
+ if(q){const ids=quickIds(),i=+q.dataset.qi,v=q.value,k=ids.indexOf(v);if(k>=0&&k!==i)ids[k]=ids[i];ids[i]=v;S.set.quick=ids;save();safe(renderHome)}
+ setTimeout(renderSet2,50)});
 
 /* ---- Rendszer (új felület): színpad gomb lapon, Vezérlés/Tirisztor kapcsoló, aloldalak címkéken ---- */
 function sysLocSheet(){
@@ -2138,7 +2155,7 @@ function renderRig2(){
 PGR["v-rig"]=renderRig2;
 ACTF.rigNew=()=>sheet({title:"Új előadás",right:"Létrehozás",body:`<div class="fl"><div><label>Név</label><input data-rgn placeholder="pl. Hamlet, Nagyszínpad"></div></div><div class="note">Utána soronként írd bele, mi mire van dugva.</div>`,
  onOpen:B=>setTimeout(()=>B.querySelector("[data-rgn]").focus(),350),
- onRight:B=>{const n=B.querySelector("[data-rgn]").value.trim();if(!n){toast("Adj nevet");return false}const r={id:uid(),n,items:[]};S.rigs.push(r);save();renderRig();setTimeout(()=>subOpen("v-rig",String(r.id)),50)}});
+ onRight:B=>{const n=B.querySelector("[data-rgn]").value.trim();if(!n){toast("Adj nevet");return false}const r={id:uid(),n,items:[]};S.rigs.push(r);save();renderRig()}});
 function rigItemSheet(r,it){
  sheet({title:"Sor szerkesztése",right:"Mentés",body:`<div class="fl"><div><label>Eszköz</label><input data-rin value="${esc(it.n)}"></div><div><label>Hova</label><input data-riw value="${esc(it.w)}"></div></div><button class="btn2 red" data-rid>Sor törlése</button>`,
   onOpen:B=>{B.querySelector("[data-rid]").onclick=()=>{r.items=r.items.filter(i=>i!==it);save();renderRig();sheetClose()}},
@@ -2336,7 +2353,7 @@ function gepLampSheet(g,it){
 }
 ACTF.gepNew=()=>sheet({title:"Új előadás",right:"Létrehozás",body:`<div class="fl"><div><label>Név</label><input data-ggn placeholder="pl. Hamlet, Nagyszínpad"></div></div>`,
  onOpen:B=>setTimeout(()=>B.querySelector("[data-ggn]").focus(),350),
- onRight:B=>{const n=B.querySelector("[data-ggn]").value.trim();if(!n){toast("Adj nevet");return false}const g={id:uid(),n,items:[]};S.gep.push(g);save();renderGep();setTimeout(()=>subOpen("v-gep",String(g.id)),50)}});
+ onRight:B=>{const n=B.querySelector("[data-ggn]").value.trim();if(!n){toast("Adj nevet");return false}const g={id:uid(),n,items:[]};S.gep.push(g);save();renderGep()}});
 /* beállítás mód: lámpánként nagy kép, nagy betű, Előző / Következő */
 let gfI=0;
 async function gfocShow(){const g=gp(PG["v-gep"]);if(!g||!g.items.length)return gfocClose();const it=g.items[gfI],k=(it.imgs||[])[0];let src="";if(k){try{src=await imgGet(k)||""}catch(e){}}
