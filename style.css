@@ -1301,3 +1301,55 @@ body.wg #lb{z-index:35}
 #sx #qbar{display:block}
 #sx #qbar>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-top:.5px solid var(--wline)}
 #sx #qbar>div:first-child{border-top:0}
+
+/* Beosztás: a mai nap sávja ne lógjon ki a kártyából */
+#bzx .dr.today{width:calc(100% - 8px);box-sizing:border-box}
+/* Ma: a legközelebbi műszak kicsiben, a csempe alján */
+#v-ma .w .nx2{margin-top:auto;padding-top:6px;font-size:11.5px;font-weight:500;color:var(--wmu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* maszek: meleg borostyán a lila helyett */
+.nw .dr .sp.m{background:#fff1dc;color:#a35a00}
+.nw .dr.today .sp.m{background:#4a3412;color:#ffc266}
+.nw .seg3 b.on.m{color:#a35a00}
+/* fekete csempék színei változóból (sötét módban megfordulnak) */
+:root{--wdtx:#fff;--wdmu:#a1a1a6;--wdin:#2c2c2e}
+/* sötét mód = a világos ellentéte: ami ott fekete, itt fehér */
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--wdark:#f5f5f7;--wdtx:#000;--wdmu:#6e6e73;--wdin:#e3e3e8}
+:root:not([data-theme="light"]) #v-ma .w.dark,:root:not([data-theme="light"]) .nw .dr.today,:root:not([data-theme="light"]) .nw .hero2,:root:not([data-theme="light"]) .nw .prev,:root:not([data-theme="light"]) .nw .today,:root:not([data-theme="light"]) .nw .nx,:root:not([data-theme="light"]) #shx2 .nx,:root:not([data-theme="light"]) #msb .ev.today{color:#000}
+:root:not([data-theme="light"]) #v-ma .w.dark .k,:root:not([data-theme="light"]) #v-ma .w.dark .s,:root:not([data-theme="light"]) .nw .dr.today .dn i,:root:not([data-theme="light"]) .nw .dr.today .hr,:root:not([data-theme="light"]) .nw .hero2 .k,:root:not([data-theme="light"]) .nw .hero2 .s2,:root:not([data-theme="light"]) #hx .hero2 .lg,:root:not([data-theme="light"]) .nw .prev span,:root:not([data-theme="light"]) .nw .today .k,:root:not([data-theme="light"]) .nw .today .row3 span,:root:not([data-theme="light"]) #rx .today .k,:root:not([data-theme="light"]) .nw .nx .k,:root:not([data-theme="light"]) .nw .nx .s3,:root:not([data-theme="light"]) .nw .nx .ring2 b small,:root:not([data-theme="light"]) #msb .ev.today .tx span{color:#6e6e73}
+:root:not([data-theme="light"]) .nw .dr.today .sp{background:#e3e3e8;color:#000}
+:root:not([data-theme="light"]) .nw .dr.today .sp.m{background:#ffe3b8;color:#8a4b00}
+:root:not([data-theme="light"]) #rx .today .row3 button,:root:not([data-theme="light"]) .nw .today .row3 b{background:#111;color:#fff}
+:root:not([data-theme="light"]) #msb .ev.today .dt i{color:#ff3b30}
+:root:not([data-theme="light"]) .nw .dr .sp.m{background:#3d2c12;color:#ffb340}
+:root:not([data-theme="light"]) .nw .seg3 b.on.m{color:#ffb340}}
+:root[data-theme="dark"]{--wdark:#f5f5f7;--wdtx:#000;--wdmu:#6e6e73;--wdin:#e3e3e8}
+:root[data-theme="dark"] #v-ma .w.dark,:root[data-theme="dark"] .nw .dr.today,:root[data-theme="dark"] .nw .hero2,:root[data-theme="dark"] .nw .prev,:root[data-theme="dark"] .nw .today,:root[data-theme="dark"] .nw .nx,:root[data-theme="dark"] #shx2 .nx,:root[data-theme="dark"] #msb .ev.today{color:#000}
+:root[data-theme="dark"] #v-ma .w.dark .k,:root[data-theme="dark"] #v-ma .w.dark .s,:root[data-theme="dark"] .nw .dr.today .dn i,:root[data-theme="dark"] .nw .dr.today .hr,:root[data-theme="dark"] .nw .hero2 .k,:root[data-theme="dark"] .nw .hero2 .s2,:root[data-theme="dark"] #hx .hero2 .lg,:root[data-theme="dark"] .nw .prev span,:root[data-theme="dark"] .nw .today .k,:root[data-theme="dark"] .nw .today .row3 span,:root[data-theme="dark"] #rx .today .k,:root[data-theme="dark"] .nw .nx .k,:root[data-theme="dark"] .nw .nx .s3,:root[data-theme="dark"] .nw .nx .ring2 b small,:root[data-theme="dark"] #msb .ev.today .tx span{color:#6e6e73}
+:root[data-theme="dark"] .nw .dr.today .sp{background:#e3e3e8;color:#000}
+:root[data-theme="dark"] .nw .dr.today .sp.m{background:#ffe3b8;color:#8a4b00}
+:root[data-theme="dark"] #rx .today .row3 button,:root[data-theme="dark"] .nw .today .row3 b{background:#111;color:#fff}
+:root[data-theme="dark"] #msb .ev.today .dt i{color:#ff3b30}
+:root[data-theme="dark"] .nw .dr .sp.m{background:#3d2c12;color:#ffb340}
+:root[data-theme="dark"] .nw .seg3 b.on.m{color:#ffb340}
+/* Túlóra: negyedévek */
+#bzx .qcard{background:var(--wcard);border-radius:20px;box-shadow:var(--wsh);overflow:hidden;margin-top:12px}
+#bzx .qcard:empty{display:none}
+#bzx .qr{display:flex;align-items:center;gap:10px;padding:12px 16px;border-top:.5px solid var(--wline)}
+#bzx .qr:first-child{border-top:0}
+#bzx .qr .tx{flex:1;min-width:0}
+#bzx .qr .tx b{display:block;font-size:15px;font-weight:600}
+#bzx .qr .tx span{display:block;font-size:12.5px;color:var(--wmu);margin-top:1px}
+#bzx .qr .am{font-size:16px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+#bzx .qr .am small{display:block;font-size:11.5px;font-weight:500;color:var(--wmu)}
+#bzx .pd{margin-top:14px}
+#bzx .pd{width:100%;cursor:pointer;margin-top:6px}
+#bzx .pd .ic{transition:transform .2s}#bzx .pd.op .ic{transform:rotate(90deg)}
+/* Műsor: premier / bemutató finom narancs kiemeléssel (főpróbahét) */
+#msb .ev.prem{box-shadow:0 0 0 1.5px #ff9500}
+#msb .ev.prem .tx span{color:#c96a00}
+#msb .ev.today.prem{box-shadow:0 0 0 2px #ff9500}
+#msb .ev.today.prem .tx span{color:#ffb340}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) #msb .ev.prem .tx span{color:#ffb340}:root:not([data-theme="light"]) #msb .ev.today.prem .tx span{color:#c96a00}}
+:root[data-theme="dark"] #msb .ev.prem .tx span{color:#ffb340}:root[data-theme="dark"] #msb .ev.today.prem .tx span{color:#c96a00}
+#bzx .qr .qdel{width:32px;height:32px;flex:none;border-radius:16px;display:grid;place-items:center;color:#ff3b30;cursor:pointer;margin-left:-6px}
+#bzx .qr .qdel .ic{width:18px;height:18px}
