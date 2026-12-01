@@ -434,6 +434,7 @@ function go(id,back){
  if(id==="v-set")safe(renderSet2);
  if(id==="v-calc")safe(renderCalc2);
  document.body.classList.toggle("home",id==="v-ma"||id==="v-musor");
+ document.body.classList.toggle("onkon",id==="v-console");
  renderMa();
  window.scrollTo(0,0);
  /* a Műsor a mai (vagy a következő) előadásnál nyíljon */
@@ -459,7 +460,7 @@ window.addEventListener("popstate",()=>{
  else if($("shr").classList.contains("on"))shrClose();
  else if($("lb").classList.contains("on"))closeLb();
  else if($("rm").classList.contains("full"))setFull(false);
- else if(document.body.classList.contains("rmon"))$("rmx").click();
+ else if(document.body.classList.contains("rmon"))rmMin();
  else if($("mp").classList.contains("full"))setMapFull(false);
  /* ha a vissza gesztus nyitotta a menüt, a következő vissza a Konzolra visz (mint régen az Egyebek oldalról); egyébként csak bezárja */
  else if(LN.classList.contains("on")){const b=lnBack;lnClose();if(b&&isSub(navCur()))go(home())}
@@ -506,7 +507,7 @@ function conn(ip){
  cur=raw;renderVenues();
  const f=$("fr");
  if(demo){f.removeAttribute("src");f.srcdoc=DEMO}else{f.removeAttribute("srcdoc");f.src=u}
- $("rm").style.display="";$("rmt").textContent=demo?"Demó remote":u;setFull(false);document.body.classList.add("rmon");wakeOn();
+ $("rm").style.display="";$("rmt").textContent=demo?"Demó remote":u;setFull(false);$("rm").classList.add("min");void $("rm").offsetHeight;$("rm").classList.remove("min");document.body.classList.add("rmon");document.body.classList.remove("rmmin");wakeOn();
  S.set.lastRem=raw;save();
  const vn=S.venues.find(v=>v.ip===raw);$("rmn").textContent=demo?"Demó":vn?vn.n:"Egyszeri";$("rmi").textContent=demo?"demo":raw;
  /* a böngészők az https oldalba ágyazott http tartalmat letilthatják, ilyenkor az Új lapon gomb marad */
@@ -532,10 +533,14 @@ let wakeL=null;
 async function wakeOn(){try{if("wakeLock" in navigator&&!wakeL&&document.visibilityState==="visible"){wakeL=await navigator.wakeLock.request("screen");wakeL.addEventListener("release",()=>{wakeL=null})}}catch(e){wakeL=null}}
 function wakeOff(){const w=wakeL;wakeL=null;if(w)w.release().catch(()=>{})}
 /* appváltás után a rendszer elengedi, visszatéréskor újra kérjük */
-document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&document.body.classList.contains("rmon"))wakeOn()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&(document.body.classList.contains("rmon")||document.body.classList.contains("rmmin")))wakeOn()});
+/* lekicsinyítés: a kapcsolat (és az ébren tartás) megmarad, közben más oldal használható; vissza a Web Remote oldal kártyájával */
+function rmMin(){$("rm").classList.add("min");document.body.classList.remove("rmon");document.body.classList.add("rmmin");rmPill();safe(renderKon);navSync()}
+function rmPill(){let p=$("rmpill");if(!p){p=document.createElement("button");p.id="rmpill";p.onclick=()=>rmOpen();document.body.appendChild(p)}p.innerHTML=`<i></i>Remote · ${esc($("rmn").textContent||"")}`}
+function rmOpen(){$("rm").classList.remove("min");document.body.classList.add("rmon");document.body.classList.remove("rmmin");safe(renderKon);navSync()}
 function resetRemote(){
  const f=$("fr");f.removeAttribute("srcdoc");f.src="about:blank";
- $("rm").style.display="none";setFull(false);document.body.classList.remove("rmon");wakeOff();cur="";$("ip").value="";$("rmt").textContent="";$("cnote").textContent="";
+ $("rm").style.display="none";setFull(false);$("rm").classList.remove("min");document.body.classList.remove("rmon","rmmin");wakeOff();cur="";$("ip").value="";$("rmt").textContent="";$("cnote").textContent="";
  renderVenues();toast("Remote bezárva");
 }
 $("rmx").onclick=async()=>{
@@ -1454,11 +1459,10 @@ async function eggTry(pw,btn){
 }
 $("egg").onclick=eggStop;
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("egg").classList.contains("on"))eggStop()});
-async function tiriUnlock(btn){
- const inp=btn.closest("[data-tbox]").querySelector("[data-tpw]"),pw=inp.value;if(!pw)return;
- if(await eggTry(pw,btn)){inp.value="";return}
- btn.disabled=true;
- try{
+/* jelszó megjegyzése: szigorúan csak ezen az eszközön (localStorage), a beállításban kapcsolható */
+const PWK="lt-pw";
+const pwNames=()=>{try{return JSON.parse(localStorage.getItem("lt-pwn"))||{}}catch(e){return {}}};
+async function unlockCore(pw){
   /* a világítási rendszer fájlja később került be, ezért ha még nincs fent, a többi akkor is megnyílik */
   const [t,m,p,v]=await Promise.all(["tiri.enc.json","terkep.enc.json","nagyszinpad.enc.json"].map(f=>encOpen(f,pw)).concat(encOpen("vilagitas.enc.json",pw).catch(e=>{if(e.message==="nincs")return null;throw e})));
   if(v){VIL={v:v.v,d:JSON.parse(v.txt)};localStorage.setItem(VK,JSON.stringify(VIL));seedVenues()}
@@ -1466,6 +1470,15 @@ async function tiriUnlock(btn){
   MAP={v:m.v,html:m.txt};localStorage.setItem(MK,JSON.stringify(MAP));
   if(!S.nszSeed)seedPatch(JSON.parse(p.txt));
   renderTiri();renderHk();renderMap();renderVil();renderFree();
+  try{localStorage.setItem(PWK,pw)}catch(x){}
+  if(typeof renderSet2==="function"&&$("sx")&&$("sx").dataset.init)safe(renderSet2);
+}
+async function tiriUnlock(btn){
+ const inp=btn.closest("[data-tbox]").querySelector("[data-tpw]"),pw=inp.value;if(!pw)return;
+ if(await eggTry(pw,btn)){try{localStorage.setItem(PWK+"2",pw)}catch(x){}inp.value="";if($("sx").dataset.init)safe(renderSet2);return}
+ btn.disabled=true;
+ try{
+  await unlockCore(pw);
   inp.value="";btn.disabled=false;toast("Feloldva");
  }
  catch(e){
@@ -1477,9 +1490,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-tun]");if(
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.dataset&&e.target.dataset.tpw!==undefined)tiriUnlock(e.target.closest("[data-tbox]").querySelector("[data-tun]"))});
 safe(renderTiri);
 /* ha új kiosztás vagy térkép jelent meg, a jelszót újra kérjük */
-if(TI)encHead("tiri.enc.json").then(h=>{if(h.v!==TI.v){TI=null;localStorage.removeItem(TK);renderTiri();renderHk()}}).catch(()=>{});
-if(MAP)encHead("terkep.enc.json").then(h=>{if(h.v!==MAP.v){MAP=null;localStorage.removeItem(MK);renderTiri();renderMap()}}).catch(()=>{});
-if(VIL)encHead("vilagitas.enc.json").then(h=>{if(h.v!==VIL.v){VIL=null;localStorage.removeItem(VK);renderVil();renderTiri();renderFree()}}).catch(()=>{});
+Promise.allSettled([
+ TI&&encHead("tiri.enc.json").then(h=>{if(h.v!==TI.v){TI=null;localStorage.removeItem(TK);renderTiri();renderHk()}}),
+ MAP&&encHead("terkep.enc.json").then(h=>{if(h.v!==MAP.v){MAP=null;localStorage.removeItem(MK);renderTiri();renderMap()}}),
+ VIL&&encHead("vilagitas.enc.json").then(h=>{if(h.v!==VIL.v){VIL=null;localStorage.removeItem(VK);renderVil();renderTiri();renderFree()}})
+])
 
 /* ---- bérkalkulátor ---- */
 const fm=n=>Math.round(n).toLocaleString("hu-HU")+" Ft";
@@ -1835,7 +1850,7 @@ function renderKon(){
  const X=$("kx");if(!X)return;
  const last=S.set.lastRem;
  if(!X.dataset.init){X.dataset.init=1;
-  X.innerHTML=`<div class="hint">${SVG("i-wifi")}Előbb csatlakozz a pult wifijéhez</div><div id="kcards"></div>
+  X.innerHTML=`<div id="klive"></div><div class="hint">${SVG("i-wifi")}Előbb csatlakozz a pult wifijéhez</div><div id="kcards"></div>
    <div class="sh" style="margin-top:12px"><span>Egyszeri csatlakozás</span><span style="font-weight:500">próbához: demo</span></div>
    <div class="once"><input id="ip2" inputmode="url" autocapitalize="off" autocomplete="off" placeholder="IP cím"><button data-kgo>Megnyitás</button></div>
    <div class="sh"><span>Hibakereső</span></div>
@@ -1844,11 +1859,12 @@ function renderKon(){
   const old=$("hk").closest(".card");[...old.querySelectorAll("[data-tlock],[data-tbody]")].forEach(n=>$("hkmount").appendChild(n));
   $("hk").placeholder="pl. 56 vagy Ch56";
   /* a csatlakozott nézet felső sávja */
-  $("rm").insertAdjacentHTML("afterbegin",`<div class="lb"><button class="rb" data-rmback aria-label="Bezárás">${SVG("i-back")}</button><div class="tx"><b><i></i><span id="rmn"></span></b><span id="rmi"></span></div><button class="rb" data-rmext aria-label="Új lapon">${SVG("i-ext")}</button><button class="rb" data-rmfull aria-label="Teljes képernyő">${SVG("i-full")}</button></div>`);
+  $("rm").insertAdjacentHTML("afterbegin",`<div class="lb"><button class="rb" data-rmback aria-label="Kicsinyítés">${SVG("i-back")}</button><div class="tx"><b><i></i><span id="rmn"></span></b><span id="rmi"></span></div><button class="rb" data-rmext aria-label="Új lapon">${SVG("i-ext")}</button></div>`);
   document.body.appendChild($("rm"));
   /* a Drive mentési figyelmeztetés a Ma oldalra kerül */
   $("v-ma").append($("gdk"));$("gdk").insertAdjacentHTML("afterbegin",`<span class="gdi">${SVG("i-cloud")}</span>`);
  }
+ $("klive").innerHTML=document.body.classList.contains("rmmin")?`<div class="live"><span class="k"><i class="dot"></i>Csatlakozva · a háttérben fut</span><b>${esc($("rmn").textContent||"Remote")}</b><span class="ip">${esc($("rmi").textContent||"")}</span><div class="b2"><button class="op" data-klopen>Megnyitás</button><button class="cl" data-klclose>Bezárás</button></div></div>`:"";
  $("kcards").innerHTML=S.venues.map((v,i)=>`<div class="rc${v.ip===last?" last":""}" data-kv="${i}"><div class="tx"><b>${esc(v.n)}</b><span>${esc(v.ip)}</span></div><button class="nt" data-knt="${i}" aria-label="Új lapon">${SVG("i-ext")}</button><button class="go" data-kc="${i}">Csatlakozás</button></div>`).join("")
   ||`<div class="rc"><div class="tx"><b>Még nincs mentett pult</b><span>A + gombbal veheted fel</span></div></div>`;
 }
@@ -1866,6 +1882,8 @@ let kPress=null,kLong=false;
 $("kx").addEventListener("pointerdown",e=>{const c=e.target.closest(".rc[data-kv]");if(!c)return;kLong=false;kPress=setTimeout(()=>{kLong=true;venueSheet(+c.dataset.kv)},550)});
 ["pointerup","pointercancel","pointerleave","pointermove"].forEach(t=>$("kx").addEventListener(t,e=>{if(t==="pointermove"&&Math.abs(e.movementY)<4)return;clearTimeout(kPress)}));
 $("kx").addEventListener("click",e=>{
+ if(e.target.closest("[data-klopen]")){rmOpen();return}
+ if(e.target.closest("[data-klclose]")){$("rmx").click();return}
  if(kLong){kLong=false;e.preventDefault();return}
  const b=e.target.closest("[data-kc],[data-knt],[data-kgo]");if(!b)return;
  if(b.dataset.kgo!==undefined){const ip=$("ip2").value.trim();$("ip").value=ip;conn(ip);return}
@@ -1875,7 +1893,7 @@ $("kx").addEventListener("click",e=>{
 });
 $("ip2").addEventListener("keydown",e=>{if(e.key==="Enter")$("kx").querySelector("[data-kgo]").click()});
 document.addEventListener("click",e=>{
- if(e.target.closest("[data-rmback]"))$("rmx").click();
+ if(e.target.closest("[data-rmback]"))rmMin();
  else if(e.target.closest("[data-rmext]")){const u=cur.toLowerCase()==="demo"?"":url(cur);u?window.open(u,"_blank"):toast("A demót nem lehet új lapon megnyitni")}
  else if(e.target.closest("[data-rmfull]"))setFull(!$("rm").classList.contains("full"));
 });
@@ -2113,7 +2131,7 @@ function renderSet2(){
     <div class="sh"><span>Fájlba</span></div>
     <div class="drv"><div style="font-size:14px;color:var(--wtx2);line-height:1.4">Minden adat egy fájlban, a képekkel együtt. Visszatöltéskor a fájl tartalma kerül a mostani adatok helyére.</div><div class="row2 fb"></div></div></div>
    <div id="sxs-ertes" hidden>${subHead("Értesítések")}<div class="hint2 pstm"></div><div class="sg pug"></div></div>
-   <div id="sxs-vedett" hidden>${subHead("Védett részek")}<div class="drv" style="margin-top:14px" data-tbox><div class="tstm"></div><div class="fl" style="margin:12px 0 0"><div><label>Jelszó</label><span class="pwm" style="flex:1"></span></div></div><div class="row2 vb"></div></div></div>
+   <div id="sxs-vedett" hidden>${subHead("Védett részek")}<div class="drv" style="margin-top:14px" data-tbox><div class="tstm"></div><div class="fl" style="margin:12px 0 0"><div><label>Jelszó</label><span class="pwm" style="flex:1"></span></div></div>${[["lt-pw","Mentett jelszó"],["lt-pw2","Másik mentett jelszó"]].map(([k,n])=>`<div class="pws" data-k="${k}" hidden><button class="pwu" data-pwu><span class="si">${SVG("i-lock")}</span><div class="tx"><b>${n}</b><span class="pwv">••••••••</span></div><em>Feloldás</em></button><button class="rb" data-pweye aria-label="Jelszó mutatása">${SVG("i-eye")}</button><button class="rb" data-pwdel aria-label="Mentett jelszó törlése">${SVG("i-trash")}</button></div>`).join("")}<p class="pwh" hidden>Hosszan nyomva egy mentett jelszót átnevezhetsz.</p><div class="row2 vb"></div></div></div>
    <div id="sxs-sav" hidden>${subHead("Alsó sáv")}<div class="hint2">Az első gomb a kezdőoldal. Mellettük a ••• mindig megmarad; ami nincs lent, az ott érhető el. Ha egy már lent lévőt választasz, a két gomb helyet cserél.</div><div class="sg barm"></div></div>
    <div id="sxs-gyors" hidden>${subHead("Ma gyorsgombjai")}<div class="hint2">A Ma oldal alján lévő négy gomb. Ha egy már kiválasztottat választasz, a két gomb helyet cserél.</div><div class="sg barm"><div id="qbar"></div></div></div>`;
   const mv=(sel,to)=>{const n=typeof sel==="string"?$(sel):sel;if(n)X.querySelector(to).appendChild(n)};
@@ -2131,6 +2149,9 @@ function renderSet2(){
   mv("bar",".barm");
  }
  /* a kapcsolók állapota */
+ {const N=pwNames();X.querySelectorAll(".pws").forEach(w=>{if(N[w.dataset.k])w.querySelector(".tx b").textContent=N[w.dataset.k]});
+  const h=X.querySelector(".pwh");if(h)h.hidden=![...X.querySelectorAll(".pws")].some(w=>{try{return !!localStorage.getItem(w.dataset.k)}catch(e){return false}})}
+ X.querySelectorAll(".pws").forEach(w=>{{let pw=null;try{pw=localStorage.getItem(w.dataset.k)}catch(e){}w.hidden=!pw;if(!pw)w.classList.remove("show");w.querySelector(".pwv").textContent=pw&&w.classList.contains("show")?pw:"••••••••"}});
  X.querySelectorAll(".pug .tgr").forEach(r=>{const c=r.querySelector("input");r.querySelector(".tg").classList.toggle("on",c.checked);r.classList.toggle("dis",c.disabled)});
  const sub=PG["v-set"];["mentes","ertes","vedett","sav","gyors"].forEach(k=>{$("sxs-"+k).hidden=sub!==k});
  if(sub==="gyors"){const nev=k=>esc(document.querySelector(`.mi[data-go="${k}"] b`).textContent);$("qbar").innerHTML=quickIds().map((id,i)=>`<div><label>${i+1}. gomb</label><select data-qi="${i}">${Object.keys(SLOT_NEV).filter(k=>k!=="v-ma").map(k=>`<option value="${k}"${k===id?" selected":""}>${nev(k)}</option>`).join("")}</select></div>`).join("")}$("sxm").hidden=!!sub;
@@ -2149,6 +2170,16 @@ $("sx").addEventListener("click",e=>{const g=e.target.closest("[data-sxgo]"),t=e
   sheet({title:"Kezdőlap műsora",left:"",right:"Kész",body:`<div class="hint2" style="padding:0 6px 10px;color:var(--wmu);font-size:13px">A Ma oldalon melyik színpad mai előadása látszódjon.</div><div class="kv">${L.map(([k,n])=>`<button data-sxmz="${esc(k)}"><span style="color:var(--wtx)">${esc(n)}</span><b>${maSzGet()===k?"✓":""}</b></button>`).join("")}</div>`,
    onOpen:B=>B.addEventListener("click",e=>{const b=e.target.closest("[data-sxmz]");if(b){S.set.maSz=b.dataset.sxmz;save();sheetClose();renderSet2();safe(renderHome)}})});return}
  if(t){const b=document.querySelector(`#thm [data-th="${t.dataset.sxth}"]`);if(b)b.click();renderSet2()}});
+let pwPress=null,pwLong=false;
+$("sx").addEventListener("pointerdown",e=>{const w=e.target.closest(".pws");if(!w||e.target.closest(".rb"))return;pwLong=false;pwPress=setTimeout(async()=>{pwLong=true;
+ const N=pwNames(),cur=w.querySelector(".tx b").textContent,n=await askText("A jelszó neve:",cur);if(n===null)return;
+ if(n.trim())N[w.dataset.k]=n.trim();else delete N[w.dataset.k];try{localStorage.setItem("lt-pwn",JSON.stringify(N))}catch(x){}renderSet2()},600)});
+["pointerup","pointercancel","pointerleave"].forEach(t=>$("sx").addEventListener(t,()=>clearTimeout(pwPress)));
+/* mentett jelszó: koppintásra felold, a szem megmutatja, a kuka törli (szigorúan csak ezen az eszközön) */
+$("sx").addEventListener("click",async e=>{const w=e.target.closest(".pws");if(!w)return;if(pwLong){pwLong=false;return}let pw=null;try{pw=localStorage.getItem(w.dataset.k)}catch(x){}
+ if(e.target.closest("[data-pweye]")){w.classList.toggle("show");w.querySelector("[data-pweye]").innerHTML=SVG(w.classList.contains("show")?"i-eyeoff":"i-eye");w.querySelector(".pwv").textContent=w.classList.contains("show")&&pw?pw:"••••••••";return}
+ if(e.target.closest("[data-pwdel]")){if(!await ask("Törlöd a mentett jelszót erről az eszközről?","Törlés"))return;try{localStorage.removeItem(w.dataset.k)}catch(x){}renderSet2();toast("Mentett jelszó törölve");return}
+ if(e.target.closest("[data-pwu]")&&pw){const b=w.querySelector("[data-pwu]");if(w.dataset.k!==PWK){if(!await eggTry(pw,b))toast("A mentett jelszó már nem jó");return}b.disabled=true;try{await unlockCore(pw);toast("Feloldva")}catch(x){toast(x.name==="OperationError"?"A mentett jelszó már nem jó":"Nem sikerült feloldani")}b.disabled=false;renderSet2()}});
 $("sx").addEventListener("change",e=>{const q=e.target.closest("[data-qi]");
  if(q){const ids=quickIds(),i=+q.dataset.qi,v=q.value,k=ids.indexOf(v);if(k>=0&&k!==i)ids[k]=ids[i];ids[i]=v;S.set.quick=ids;save();safe(renderHome)}
  setTimeout(renderSet2,50)});
@@ -2417,5 +2448,5 @@ $("gx").addEventListener("click",e=>{
 });
 
 /* indulás a kezdőoldalon (az alsó menü első gombja); a fájl végén áll, mert az oldalak rajzolásához minden fenti rész kell */
-safe(()=>{if(navCur()==="v-console"&&home()!=="v-console")go(home());else renderMa()});
+safe(()=>{if(navCur()==="v-console"&&home()!=="v-console")go(home());else{const c=navCur();document.body.classList.toggle("home",c==="v-ma"||c==="v-musor");renderMa()}});
 })();

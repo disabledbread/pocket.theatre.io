@@ -1358,3 +1358,37 @@ body.wg #lb{z-index:35}
 :root[data-theme="dark"] #msb .ev.prem .tx span{color:#ffb340}:root[data-theme="dark"] #msb .ev.today.prem .tx span{color:#c96a00}
 #bzx .qr .qdel{width:32px;height:32px;flex:none;border-radius:16px;display:grid;place-items:center;color:#ff3b30;cursor:pointer;margin-left:-6px}
 #bzx .qr .qdel .ic{width:18px;height:18px}
+#sx .pwr{align-items:center;gap:12px;padding:14px 2px 4px}
+#sx .pwr .tx{flex:1;min-width:0}
+#sx .pwr .tx b{display:block;font-size:15px;font-weight:600}
+#sx .pwr .tx span{display:block;font-size:12.5px;color:var(--wmu);margin-top:3px;line-height:1.35}
+/* Védett részek: mentett jelszó sor */
+#sx .pws{display:flex;align-items:center;gap:6px;margin:12px 0 2px}
+#sx .pws[hidden]{display:none}
+#sx .pwu{flex:1;min-width:0;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:var(--wfield);cursor:pointer;text-align:left}
+#sx .pwu .tx{flex:1;min-width:0}
+#sx .pwu .tx b{display:block;font-size:14.5px;font-weight:600}
+#sx .pwu .pwv{display:block;font:500 13px/1.3 ui-monospace,"SF Mono",monospace;color:var(--wmu);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#sx .pwu em{font-style:normal;font-size:13.5px;font-weight:600;color:var(--wacc)}
+#sx .pwu:disabled{opacity:.5}
+#sx .pws .rb{flex:none}
+#sx .pwh{font-size:12px;color:var(--wmu);margin:6px 2px 0}
+#sx .pws{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+/* Web Remote: lekicsinyített, futó kapcsolat kártyája (a Ma sötét csempéjének színeivel) */
+#kx .live{background:var(--wdark);color:var(--wdtx);border-radius:24px;padding:16px;margin-bottom:14px}
+#kx .live .k{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:600;color:var(--wdmu)}
+#kx .live .dot{width:7px;height:7px;border-radius:4px;background:#30d158;box-shadow:0 0 0 3px rgba(48,209,88,.2);flex:none}
+#kx .live>b{display:block;font-size:22px;font-weight:600;letter-spacing:-.02em;margin-top:10px}
+#kx .live .ip{display:block;font:500 13px/1.3 ui-monospace,"SF Mono",monospace;color:var(--wdmu);margin-top:2px}
+#kx .live .b2{display:flex;gap:8px;margin-top:14px}
+#kx .live .b2 button{flex:1;height:40px;border-radius:20px;font-size:14.5px;font-weight:600;cursor:pointer}
+#kx .live .op{background:var(--wcard);color:var(--wtx)}
+#kx .live .cl{background:var(--wdin);color:#ff3b30}
+/* remote: kicsinyítéskor lecsúszik, de az iframe megmarad */
+#rm{transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s}
+#rm.min{transform:translateY(100%);visibility:hidden;pointer-events:none;transition:transform .32s cubic-bezier(.2,.8,.2,1),visibility 0s .32s}
+#rm .lb .tx>span{color:#98989d}
+/* lekicsinyített remote pirula a többi oldalon */
+#rmpill{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:20;align-items:center;gap:8px;height:34px;padding:0 14px;border:0;border-radius:16px;background:rgba(28,28,30,.92);color:#fff;font:600 13px/1 inherit;font-family:inherit;box-shadow:0 6px 20px -6px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);cursor:pointer;white-space:nowrap}
+#rmpill i{width:7px;height:7px;border-radius:4px;background:#30d158}
+body.rmmin:not(.onkon):not(.lopen) #rmpill{display:flex}
