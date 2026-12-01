@@ -1847,7 +1847,7 @@ function renderKon(){
   $("rm").insertAdjacentHTML("afterbegin",`<div class="lb"><button class="rb" data-rmback aria-label="Bezárás">${SVG("i-back")}</button><div class="tx"><b><i></i><span id="rmn"></span></b><span id="rmi"></span></div><button class="rb" data-rmext aria-label="Új lapon">${SVG("i-ext")}</button><button class="rb" data-rmfull aria-label="Teljes képernyő">${SVG("i-full")}</button></div>`);
   document.body.appendChild($("rm"));
   /* a Drive mentési figyelmeztetés a Ma oldalra kerül */
-  $("v-ma").prepend($("gdk"));
+  $("v-ma").append($("gdk"));$("gdk").insertAdjacentHTML("afterbegin",`<span class="gdi">${SVG("i-cloud")}</span>`);
  }
  $("kcards").innerHTML=S.venues.map((v,i)=>`<div class="rc${v.ip===last?" last":""}" data-kv="${i}"><div class="tx"><b>${esc(v.n)}</b><span>${esc(v.ip)}</span></div><button class="nt" data-knt="${i}" aria-label="Új lapon">${SVG("i-ext")}</button><button class="go" data-kc="${i}">Csatlakozás</button></div>`).join("")
   ||`<div class="rc"><div class="tx"><b>Még nincs mentett pult</b><span>A + gombbal veheted fel</span></div></div>`;
