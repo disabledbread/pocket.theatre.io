@@ -315,7 +315,7 @@ const SVG=(i,c="ic")=>`<svg class="${c}"><use href="#${i}"/></svg>`;
 /* oldalanként a fejléc jobb oldali kerek gombjai: [ikon, művelet] */
 const ACT={"v-console":[["i-plus","remAdd"]],"v-beo":[["i-share","beoIcs"]],"v-patch":[["i-plus","patchImport"]],"v-notes":[["i-plus","noteNew"]],
  "v-hours":[["i-gear","berSet"],["i-plus","tourNew"]],"v-rig":[["i-scan","scan"],["i-plus","rigNew"]],"v-shows":[["i-plus","showNew"]],
- "v-calc":[["i-share","calcShare"]],"v-gep":[["i-plus","gepNew"]]};
+ "v-calc":[["i-share","calcShare"]],"v-gep":[["i-scan","gepScan"],["i-plus","gepNew"]]};
 const ACTF={};
 function setAct(id){$("tact").innerHTML=(PG[id]?[]:ACT[id]||[]).map(([i,a])=>`<button class="rb" data-act="${a}" aria-label="${a}">${SVG(i)}</button>`).join("")}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(b&&ACTF[b.dataset.act]){e.preventDefault();ACTF[b.dataset.act](b)}});
@@ -780,6 +780,17 @@ async function rigUnpack(code){
 }
 const rigLink=code=>location.href.split("#")[0]+"#rig="+code;
 const rigCode=t=>{const m=String(t||"").match(/#rig=([A-Za-z0-9_-]+)/);return m?m[1]:null};
+/* Gépállás-megosztás: ugyanaz a formátum, #gep= előtaggal, fotók nélkül */
+const gepLink=code=>location.href.split("#")[0]+"#gep="+code;
+const gepCode=t=>{const m=String(t||"").match(/#gep=([A-Za-z0-9_-]+)/);return m?m[1]:null};
+function gepUniqueName(n){if(!S.gep.some(g=>g.n===n))return n;let i=2;while(S.gep.some(g=>g.n===`${n} (${i})`))i++;return `${n} (${i})`}
+async function gepReceive(code){
+ let d;try{d=await rigUnpack(code)}catch(e){toast("Ez nem érvényes Pocket Theatre megosztás");return}
+ if(!await ask(`Hozzáadod a Gépálláshoz?\n\n${d.n} (${d.items.length} lámpa, fotók nélkül)`,"Hozzáadás",false))return;
+ const n=gepUniqueName(d.n),g={id:uid(),n,items:d.items.map(([a,b])=>({id:uid(),n:a,w:b,imgs:[]}))};
+ S.gep.push(g);save();renderGep();go("v-gep");
+ toast(n===d.n?"Hozzáadva":`Hozzáadva „${n}” néven`);
+}
 /* ha már van ilyen nevű előadás, a megosztott egy (2), (3)… végződést kap, így semmi nem íródik felül */
 function rigUniqueName(n){if(!S.rigs.some(r=>r.n===n))return n;let i=2;while(S.rigs.some(r=>r.n===`${n} (${i})`))i++;return `${n} (${i})`}
 async function rigReceive(code){
@@ -789,9 +800,11 @@ async function rigReceive(code){
  S.rigs.push(r);RO.add(String(r.id));save();go("v-rig");
  toast(n===d.n?"Hozzáadva":`Hozzáadva „${n}” néven`);
 }
-let shrLink="",shrName="";
-async function rigShare(r){
- shrName=r.n;shrLink=rigLink(await rigPack(r));
+let shrLink="",shrName="",shrKind="rig";
+async function gepShare(g){return rigShare(g,"gep")}
+async function rigShare(r,kind){
+ shrKind=kind||"rig";shrName=r.n;const code=await rigPack(r);shrLink=shrKind==="gep"?gepLink(code):rigLink(code);
+ $("shrnote").hidden=shrKind!=="gep";
  $("shrt").textContent=r.n;$("shrq").innerHTML='<p class="meta" style="margin:20px 0">QR-kód betöltése…</p>';$("shr").classList.add("on");
  /* egy QR-kódba kb. 2,3 ezer karakter fér kényelmesen beolvasható sűrűséggel; a nagyobbat linkként kell küldeni */
  if(shrLink.length>2300){$("shrq").innerHTML='<p class="meta" style="margin:20px 0;color:#6b7280">Ez az előadás túl nagy a QR-kódhoz, küldd linkként.</p>';return}
@@ -801,13 +814,19 @@ async function rigShare(r){
 const shrClose=()=>$("shr").classList.remove("on");
 $("shrx").onclick=shrClose;
 $("shr").onclick=e=>{if(e.target===$("shr"))shrClose()};
+/* a link a szövegben megy (külön url nélkül), így az iOS „Másolás” is a linket teszi a vágólapra */
 $("shrs").onclick=async()=>{
- if(navigator.share){try{await navigator.share({title:"Pocket Theatre – "+shrName,text:shrName+" (Színpad-mentés a Pocket Theatre-ből)",url:shrLink})}catch(e){if(e.name!=="AbortError"){copy(shrLink);toast("Link másolva")}}}
+ if(navigator.share){try{await navigator.share({title:"Pocket Theatre – "+shrName,text:shrName+(shrKind==="gep"?" (Gépállás-mentés a Pocket Theatre-ből)":" (Színpad-mentés a Pocket Theatre-ből)")+"\n"+shrLink})}catch(e){if(e.name!=="AbortError"){copy(shrLink);toast("Link másolva")}}}
  else{copy(shrLink);toast("Link másolva, illeszd be az üzenetbe")}
 };
 /* beolvasás a kamerával (az iPhone böngészője magától nem ismeri fel a QR-kódot, ezért kell hozzá a jsQR) */
-let scStream=null,scRun=false;
-async function scanOpen(){
+let scStream=null,scRun=false,scKind="rig";
+/* a beolvasott kód a megfelelő oldalra kerül; ha rossz helyen olvassák be, szól */
+function shareGot(t){const rc=rigCode(t),gc=gepCode(t);
+ if(scKind==="gep"){if(gc){gepReceive(gc);return true}if(rc){toast("Ez Színpad-megosztás: a Színpad oldalon olvasd be.");return true}}
+ else{if(rc){rigReceive(rc);return true}if(gc){toast("Ez Gépállás-megosztás: a Gépállás oldalon olvasd be.");return true}}
+ return false}
+async function scanOpen(kind){scKind=kind==="gep"?"gep":"rig";
  $("scn").classList.add("on");$("scnm").textContent="Kamera indítása…";
  try{
   await libLoad(SCAN_LIB);
@@ -824,16 +843,17 @@ function scanLoop(){
   const c=scanLoop.c||(scanLoop.c=document.createElement("canvas")),w=c.width=Math.min(640,v.videoWidth),h=c.height=Math.round(v.videoHeight*w/v.videoWidth),x=c.getContext("2d",{willReadFrequently:true});
   x.drawImage(v,0,0,w,h);
   const q=jsQR(x.getImageData(0,0,w,h).data,w,h,{inversionAttempts:"dontInvert"});
-  if(q){const code=rigCode(q.data);if(code){scanClose();rigReceive(code);return}$("scnm").textContent="Ez nem Pocket Theatre QR-kód."}
+  if(q){if(rigCode(q.data)||gepCode(q.data)){scanClose();shareGot(q.data);return}$("scnm").textContent="Ez nem Pocket Theatre QR-kód."}
  }
  setTimeout(()=>requestAnimationFrame(scanLoop),120);
 }
-$("scan").onclick=scanOpen;ACTF.scan=scanOpen;
+$("scan").onclick=()=>scanOpen("rig");ACTF.scan=()=>scanOpen("rig");ACTF.gepScan=()=>scanOpen("gep");
 $("scnx").onclick=scanClose;
-$("scnp").onclick=async()=>{scanClose();const t=await askText("Illeszd be a kapott linket:","");if(t===null)return;const code=rigCode(t);if(code)rigReceive(code);else toast("Ebben nincs Pocket Theatre megosztás")};
+$("scnp").onclick=async()=>{scanClose();const t=await askText("Illeszd be a kapott linket:","");if(t===null)return;if(!shareGot(t))toast("Ebben nincs Pocket Theatre megosztás")};
 /* megosztott link megnyitása: iPhone-on a link a böngészőben nyílik, nem a kezdőképernyős appban, és a kettő külön tárol */
 /* betöltéskor és akkor is, ha a link a már nyitott appban nyílik meg (ilyenkor csak a link vége változik) */
 function rigFromHash(){
+ const gc=gepCode(location.hash);if(gc){history.replaceState(history.state,"",location.pathname+location.search);gepReceive(gc);return}
  const code=rigCode(location.hash);if(!code)return;
  history.replaceState(history.state,"",location.pathname+location.search);
  const iOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),app=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
@@ -2387,7 +2407,7 @@ function renderGep2(){
  const X=$("gx");if(!X)return;
  const id=PG["v-gep"],g=id&&gp(id);
  if(g){
-  X.innerHTML=`<div class="pt sub"><button class="rb" data-subback aria-label="Vissza">${SVG("i-back")}</button><b style="flex:1">${esc(g.n)}</b><button class="rb" data-gadd aria-label="Új lámpa">${SVG("i-plus")}</button></div>
+  X.innerHTML=`<div class="pt sub"><button class="rb" data-subback aria-label="Vissza">${SVG("i-back")}</button><b style="flex:1">${esc(g.n)}</b><button class="rb" data-gsh aria-label="Megosztás">${SVG("i-qr")}</button><button class="rb" data-gadd aria-label="Új lámpa">${SVG("i-plus")}</button></div>
    <div class="gtop"><span class="hint" style="padding:0">Gépállás · ${g.items.length} lámpa</span>${g.items.length?`<button class="gst" data-gfoc>Beállítás indítása</button>`:""}</div>
    ${g.items.length?`<div class="gl">${g.items.map((it,i)=>{const im=it.imgs||[];return `<button class="gc${im.length?"":" nop"}" data-gci="${it.id}"><div class="ph2">${im.length?`<img data-k="${esc(im[0])}" alt="">`:SVG("i-cam")}<b>${i+1}</b>${im.length>1?`<em>${im.length} kép</em>`:""}</div><div class="tx2"><b>${esc(it.n)}</b><span>${esc(it.w||"–")}</span></div></button>`}).join("")}</div>`
    :`<p class="hint">Még nincs lámpa. A + gombbal vehetsz fel, fotóval együtt.</p>`}`;
@@ -2442,6 +2462,7 @@ $("gx").addEventListener("click",e=>{
  if(gLong){gLong=false;return}
  const o=e.target.closest("[data-gop]");if(o){subOpen("v-gep",o.dataset.gop);return}
  const g=gp(PG["v-gep"]);if(!g)return;
+ if(e.target.closest("[data-gsh]")){gepShare(g);return}
  if(e.target.closest("[data-gadd]")){gepLampSheet(g,null);return}
  if(e.target.closest("[data-gfoc]")){gfocOpen();return}
  const c=e.target.closest("[data-gci]");if(c)gepLampSheet(g,g.items.find(x=>String(x.id)===c.dataset.gci));
