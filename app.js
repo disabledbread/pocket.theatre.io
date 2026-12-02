@@ -435,6 +435,7 @@ function go(id,back){
  if(id==="v-calc")safe(renderCalc2);
  document.body.classList.toggle("home",id==="v-ma"||id==="v-musor");
  document.body.classList.toggle("onkon",id==="v-console");
+ if(typeof wnavSync==="function")wnavSync();
  renderMa();
  window.scrollTo(0,0);
  /* a Műsor a mai (vagy a következő) előadásnál nyíljon */
@@ -536,7 +537,7 @@ function wakeOff(){const w=wakeL;wakeL=null;if(w)w.release().catch(()=>{})}
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&(document.body.classList.contains("rmon")||document.body.classList.contains("rmmin")))wakeOn()});
 /* lekicsinyítés: a kapcsolat (és az ébren tartás) megmarad, közben más oldal használható; vissza a Web Remote oldal kártyájával */
 function rmMin(){$("rm").classList.add("min");document.body.classList.remove("rmon");document.body.classList.add("rmmin");rmPill();safe(renderKon);navSync()}
-function rmPill(){let p=$("rmpill");if(!p){p=document.createElement("button");p.id="rmpill";p.onclick=()=>rmOpen();document.body.appendChild(p)}p.innerHTML=`<i></i>Remote · ${esc($("rmn").textContent||"")}`}
+function rmPill(){if(typeof wnavSync==="function")wnavSync();let p=$("rmpill");if(!p){p=document.createElement("button");p.id="rmpill";p.onclick=()=>{if(navCur()!=="v-console")go("v-console");rmOpen()};document.body.appendChild(p)}p.innerHTML=`<i></i>Remote · ${esc($("rmn").textContent||"")}`}
 function rmOpen(){$("rm").classList.remove("min");document.body.classList.add("rmon");document.body.classList.remove("rmmin");safe(renderKon);navSync()}
 function resetRemote(){
  const f=$("fr");f.removeAttribute("srcdoc");f.src="about:blank";
@@ -1741,6 +1742,18 @@ const miIco=id=>{const m=document.querySelector(`.mi[data-go="${id}"] svg`);retu
 /* a Ma oldal négy gyorsgombja; alapból Remote, DMX, Színpad, Gépállás */
 const QK_NEV={"v-console":"Remote","v-calc":"Számoló","v-free":"Szabad DMX","v-shows":"Előadások","v-notes":"Jegyzetek"};
 function quickIds(){const q=S.set.quick;return Array.isArray(q)&&q.length===4&&q.every(k=>SLOT_NEV[k]&&k!=="v-ma")?q.slice():["v-console","v-dmx","v-rig","v-gep"]}
+/* széles képernyőn: az egész hét egy sávban és a műsor következő 3 előadása */
+function homeWide(){
+ const d=new Date(),mon=bzMon(d),W=S.beo.w[bzIso(mon)]||[],td=today();let sum=0;
+ const days=BZ_RV.map((n,i)=>{const x=new Date(mon.getFullYear(),mon.getMonth(),mon.getDate()+i),r=W[i],sh=r?bzShK(r):[];
+  const lab=sh.length?sh.map(([k])=>`<span class="sp2${bzMk(r,k)?" m":""}">${esc(r[2*k])}–${esc(r[2*k+1])}</span>`).join(""):r&&r[4]==="m"?'<span class="sp2 m">maszek</span>':'<span class="sp2 fr">szabad</span>';
+  return `<div class="wd${bzIso(x)===td?" today":""}">${n}<b>${x.getDate()}</b>${lab}</div>`}).join("");
+ try{sum=bzWMin(W)/60}catch(e){}
+ let L=[];if(MU){const sz=maSzGet();(MU.szinpadok[sz]||[]).forEach(t=>{if(t.cim&&t.datum>td)L.push(t)});L.sort((a,b)=>(a.datum+(a.kezdes||"")).localeCompare(b.datum+(b.kezdes||"")));L=L.slice(0,3)}
+ const ev=L.map(t=>{const x=new Date(t.datum+"T12:00"),pr=/premier|bemutat/i.test(t.megjegyzes||"");return `<div class="wr${pr?" prem":""}"><div class="dd"><i>${MS_RN[x.getDay()]}</i><b>${x.getDate()}</b></div><div class="x"><b>${esc(t.cim)}</b><span>${esc([t.alcim,t.megjegyzes].filter(Boolean).join(" · "))}</span></div><span class="tm">${esc(t.kezdes||"")}</span></div>`}).join("");
+ return `<button class="w wide wonly wweek" data-go="v-beo"><span class="k">${miIco("v-beo")}Ez a hét${sum?" · "+bzH(sum*60)+" óra":""}</span><div class="wdays">${days}</div></button>
+  ${ev?`<button class="w wide wonly wlist" data-go="v-musor"><span class="k">${miIco("v-musor")}Műsor · következő napok</span>${ev}</button>`:""}`;
+}
 function maSzGet(){return S.set.maSz||"Nagyszínház"}
 function renderHome(){
  const d=new Date(),td=today(),now=d.getHours()*60+d.getMinutes();
@@ -1781,7 +1794,7 @@ function renderHome(){
    <button class="w" data-go="v-beo"><span class="k">${miIco("v-beo")}Munka ma</span><div class="num">${esc(mBig)}</div><div class="s">${esc(mSub)}</div>${mNext?`<div class="nx2">Következő: ${esc(mNext)}</div>`:""}</button>
    <button class="w" data-go="v-beo"><span class="k">${SVG("i-sliders","i")}Túlóra</span>
     <div class="ring"><svg viewBox="0 0 86 86"><circle cx="43" cy="43" r="36" class="rt"/><circle cx="43" cy="43" r="36" class="rv${m<0?" neg":""}" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${(C*(1-fr)).toFixed(1)}" transform="rotate(-90 43 43)"/></svg><b>${tul}</b></div></button>
-   ${estW}${tajW}
+   ${estW}${homeWide()}${tajW}
   </div>
   <div class="quick">${Q.map(([g,n])=>`<button data-go="${g}"><i>${miIco(g)}</i>${n}</button>`).join("")}</div>`;
 }
@@ -2467,6 +2480,22 @@ $("gx").addEventListener("click",e=>{
  if(e.target.closest("[data-gfoc]")){gfocOpen();return}
  const c=e.target.closest("[data-gci]");if(c)gepLampSheet(g,g.items.find(x=>String(x.id)===c.dataset.gci));
 });
+
+/* ---- iPad / web: bal oldali menüsáv (700 px felett); telefonon az alsó sáv és a kirepülő menü marad ---- */
+function wnavBuild(){
+ const A=document.querySelector("aside.side");if(!A)return;
+ let N=$("wnav");if(!N){N=document.createElement("nav");N.id="wnav";A.appendChild(N);
+  N.addEventListener("click",e=>{const b=e.target.closest("[data-wn]");if(b){go(b.dataset.wn);return}if(e.target.closest("[data-wlive]"))rmOpen()})}
+ const it=id=>{const m=document.querySelector(`.mi[data-go="${id}"]`);if(!m)return "";return `<button class="wn" data-wn="${id}">${m.querySelector("svg").outerHTML}<span>${esc(m.querySelector("b").textContent)}</span></button>`};
+ const top=["v-ma","v-musor","v-beo"],rest=[...document.querySelectorAll("#v-misc .mi[data-go]")].map(m=>m.dataset.go).filter((k,i,a)=>!top.includes(k)&&k!=="v-set"&&a.indexOf(k)===i);
+ N.innerHTML=`<div class="wbrand"><i class="wlogo">PT</i><b>Pocket Theatre</b></div>${top.map(it).join("")}<h4>Eszközök</h4>${rest.map(it).join("")}<div class="wsp"></div>
+  <button class="wlive" data-wlive><i></i><span>Remote · ${esc($("rmn")?$("rmn").textContent:"")}</span><em>Megnyitás</em></button>
+  <button class="wn" data-wn="v-set"><svg class="i" viewBox="0 0 24 24"><use href="#i-gear"/></svg><span>Beállítások</span></button>`;
+ wnavSync();
+}
+function wnavSync(){const N=$("wnav");if(!N)return;const c=navCur();N.querySelectorAll("[data-wn]").forEach(b=>b.classList.toggle("on",b.dataset.wn===c));
+ const l=N.querySelector(".wlive span");if(l&&$("rmn"))l.textContent="Remote · "+$("rmn").textContent}
+safe(wnavBuild);
 
 /* indulás a kezdőoldalon (az alsó menü első gombja); a fájl végén áll, mert az oldalak rajzolásához minden fenti rész kell */
 safe(()=>{if(navCur()==="v-console"&&home()!=="v-console")go(home());else{const c=navCur();document.body.classList.toggle("home",c==="v-ma"||c==="v-musor");renderMa()}});
