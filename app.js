@@ -98,7 +98,11 @@ let DJ=null;
 const PK="lt-push";
 let PU={};try{PU=JSON.parse(localStorage.getItem(PK))||{}}catch(e){}
 let puHook=null;
-const save=()=>{try{const j=JSON.stringify(S);localStorage.setItem(KEY,j);if(DJ!==null&&j!==DJ){DJ=j;driveTouch()}}catch(e){toast("A tár megtelt")}if(puHook)puHook()};
+/* eszközök közötti szinkron állapota (eszközönként, nem kerül a mentésbe); a működése lent, a Drive rész után */
+const SYK="lt-sync";
+let SY={};try{SY=JSON.parse(localStorage.getItem(SYK))||{}}catch(e){}
+let syHook=null;
+const save=()=>{try{const j=JSON.stringify(S);localStorage.setItem(KEY,j);if(DJ!==null&&j!==DJ){DJ=j;driveTouch()}}catch(e){toast("A tár megtelt")}if(puHook)puHook();if(syHook)syHook()};
 /* korábbi egyképes jegyzetek átemelése az új, többképes tárolóba */
 S.notes.forEach(n=>{
  if(n.imgs)return;
@@ -190,7 +194,7 @@ async function driveDir(make){
 }
 async function driveFiles(dir){
  const q=encodeURIComponent(`'${dir}' in parents and trashed=false`);
- return (await (await driveApi(`/drive/v3/files?q=${q}&orderBy=modifiedTime desc&pageSize=100&fields=files(id,name,modifiedTime,size)`)).json()).files.filter(f=>/^pocket-theatre-.*\.json$/.test(f.name));
+ return (await (await driveApi(`/drive/v3/files?q=${q}&orderBy=modifiedTime desc&pageSize=100&fields=files(id,name,modifiedTime,size)`)).json()).files.filter(f=>/^pocket-theatre-\d.*\.json$/.test(f.name));
 }
 function driveFail(e){
  if(e.status===401){DR.tok=null;driveStore();driveNote="A Drive-kapcsolat megszakadt, jelentkezz be újra."}
@@ -240,8 +244,11 @@ function renderDrive(){
  $("gdo").style.display=on?"":"none";
  $("gds").textContent=driveNote||(!on?"A saját Drive-odra ment, egy „Pocket Theatre” mappába. A többi fájlodat az app nem látja.":lastT+nextT);
  $("gdx").style.display=on?"":"none";
- $("gdk").style.display=on&&driveDue()&&!driveCardOff?"":"none";
- $("gdt").textContent=driveWifi()?"Van új változás.":"Régóta nincs mentés. Mobilnetet használsz.";
+ const sd=syDue();
+ $("gdk").style.display=on&&(sd||driveDue())&&!driveCardOff?"":"none";
+ $("gdk").querySelector("h2").textContent=sd?"Szinkron":"Mentés esedékes";$("gdb").textContent=sd?"Frissítés":"Mentés";
+ $("gdt").textContent=sd?"Koppints, és összehangolom a többi eszközöddel.":driveWifi()?"Van új változás.":"Régóta nincs mentés. Mobilnetet használsz.";
+ safe(syRender);
  $("gdr").textContent=driveListOn?"Mégse":"Visszatöltés";
  /* a lista mindig látszik, de kiválasztani csak a Visszatöltés gomb után lehet belőle */
  $("gdl").innerHTML=!on||!DR.list?"":!DR.list.length?(driveListOn?'<p class="sub" style="margin:10px 0 0">Nincs még mentés a Drive-on.</p>':""):`<p class="sub" style="margin:12px 0 8px">${driveListOn?"Melyiket töltsük vissza?":"Mentések a Drive-on"}</p>`+DR.list.map(f=>`<button class="bkr" ${driveListOn?"":"disabled"} data-gdf="${esc(f.id)}"><b>${esc(new Date(f.modifiedTime).toLocaleString("hu-HU",{dateStyle:"short",timeStyle:"short"}))}</b><span>${Math.max(1,Math.round((+f.size||0)/1024))} KB${f.name.endsWith(`-${DR.dev}.json`)?" · ez az eszköz":" · másik eszköz"}</span></button>`).join("");
@@ -268,8 +275,9 @@ $("gdc").onclick=()=>driveRun($("gdc"),"Csatlakozás…",async()=>{
 $("gdn").onclick=()=>driveRun($("gdn"),"Mentés a Drive-ra…",driveSave);
 /* a kártya a gombnyomásra azonnal eltűnik; sikertelen mentésnél a következő megnyitáskor jön vissza */
 $("gdb").onclick=()=>{
- driveCardOff=true;renderDrive();
- driveRun(null,"Mentés a Drive-ra…",driveSave);
+ const sd=syDue();driveCardOff=true;renderDrive();
+ if(sd)driveRun(null,"Szinkron…",async()=>{await driveEnsure();await syRun();driveCardOff=false;renderDrive()});
+ else driveRun(null,"Mentés a Drive-ra…",driveSave);
 };
 $("gdr").onclick=()=>{
  if(driveListOn){driveListOn=false;renderDrive();return}
@@ -290,14 +298,124 @@ $("gdx").onclick=async()=>{
   await driveEnsure();
   wipe=await ask("A Drive kukájába teszed az ezzel az appal készült összes mentést is?\n\nA Google általában 30 nap után véglegesen törli őket, addig onnan visszahozhatók.","Kukába");
   toastWait("Leválasztás…");
-  if(wipe){const dir=await driveDir(false);if(dir)for(const f of await driveFiles(dir))await driveTrash(f.id)}
+  if(wipe){const dir=await driveDir(false);if(dir)for(const f of await syList(dir))await driveTrash(f.id)}
   await driveLoad();await new Promise(res=>google.accounts.oauth2.revoke(DR.tok,res));gone=true;
  }catch(e){}
- DR={dev:DR.dev};driveNote="";driveListOn=false;driveStore();renderDrive();
+ DR={dev:DR.dev};SY={};syStore();driveNote="";driveListOn=false;driveStore();renderDrive();
  toast(gone?(wipe?"Leválasztva, a mentések a Drive kukájában vannak":"Leválasztva"):"Leválasztva ezen a telefonon. A hozzáférést a Google-fiókodban is visszavonhatod");
 };
 document.addEventListener("visibilitychange",renderDrive);
 if(navigator.connection&&navigator.connection.addEventListener)navigator.connection.addEventListener("change",renderDrive);
+/* ---- Szinkron az eszközök között, a saját Drive-on keresztül (szerver nélkül) ----
+   Egy közös fájl (pocket-theatre-sync.json) a Pocket Theatre mappában. Az adatok bejegyzésenként kerülnek bele
+   (egy jegyzet, egy táj, egy hét beosztása…), mindegyik a módosítás idejével; összefésüléskor bejegyzésenként a frissebb nyer,
+   és a törlésnek is van ideje, így a törölt elem nem tér vissza. Nem kerül bele: a beállítások (az órabér kivételével),
+   a beépített, jelszóval védett patch, a pultok címei, a DIP irány és a jelszavak. A képek külön fájlokban, egyszer töltődnek fel.
+   A Google-hozzáférés egy óráig érvényes: addig magától szinkronizál, utána a Ma oldal alján egy koppintás kell hozzá. */
+const SYF="pocket-theatre-sync.json",SY_ARR=["gep","shows","notes","rigs","tours","theatres"],SY_MAP=["chOv"];
+function syStore(){try{localStorage.setItem(SYK,JSON.stringify(SY))}catch(e){}}
+const syHash=t=>{let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))|0;return h};
+function syFlat(){const o={},J=JSON.stringify;
+ SY_ARR.forEach(k=>{const a=(S[k]||[]).filter(x=>!(k==="theatres"&&x.b));a.forEach(x=>{o[k+":"+x.id]=J(x)});o["ord:"+k]=J(a.map(x=>String(x.id)))});
+ SY_MAP.forEach(k=>Object.keys(S[k]||{}).forEach(m=>{o[k+":"+m]=J(S[k][m])}));
+ Object.keys(S.beo.w||{}).forEach(m=>{o["beo.w:"+m]=J(S.beo.w[m])});
+ o["tax"]=J(S.tax);o["beo.from"]=J(S.beo.from===undefined?null:S.beo.from);o["set.wage"]=J(S.set.wage);
+ return o}
+/* a helyi változások időbélyegzése; init: a már meglévő adatok „régiként” kerülnek be, így ütközésnél a Drive-on lévő nyer */
+function syMark(init){
+ const f=syFlat(),now=Date.now();let n=0;SY.t=SY.t||{};SY.d=SY.d||{};SY.h=SY.h||{};
+ Object.keys(f).forEach(k=>{const h=syHash(f[k]);if(SY.h[k]!==h){SY.h[k]=h;SY.t[k]=init?1:now;delete SY.d[k];n++}});
+ Object.keys(SY.h).forEach(k=>{if(!(k in f)){delete SY.h[k];delete SY.t[k];SY.d[k]=now;n++}});
+ syStore();return {f,n}}
+function syMerge(Rm){
+ const {f}=syMark(),E={},Dl={},now=Date.now(),re=Rm.e||{},rdel=Rm.d||{};
+ new Set([...Object.keys(f),...Object.keys(SY.d),...Object.keys(re),...Object.keys(rdel)]).forEach(k=>{
+  const lt=k in f?(SY.t[k]||1):-1,ld=SY.d[k]||-1,rt=re[k]?re[k][0]:-1,rd=rdel[k]||-1,best=Math.max(lt,ld,rt,rd);
+  /* egyforma időnél a Drive-on lévő nyer, így minden eszköz ugyanarra áll be */
+  if(rt>=0&&best===rt)E[k]=[rt,re[k][1]];
+  else if(lt>=0&&best===lt)E[k]=[lt,f[k]];
+  else if(now-best<90*864e5)Dl[k]=best});
+ return {e:E,d:Dl}}
+function syApply(M){
+ const P=k=>JSON.parse(M.e[k][1]),pre=c=>{const o={};Object.keys(M.e).forEach(k=>{if(k.startsWith(c+":"))o[k.slice(c.length+1)]=P(k)});return o};
+ SY_ARR.forEach(c=>{const it=pre(c),ord=(M.e["ord:"+c]?P("ord:"+c):[]).filter(id=>it[id]);Object.keys(it).forEach(id=>{if(!ord.includes(id))ord.push(id)});
+  const a=ord.map(id=>it[id]);S[c]=c==="theatres"?S.theatres.filter(t=>t.b).concat(a):a});
+ SY_MAP.forEach(c=>{S[c]=pre(c)});S.beo.w=pre("beo.w");
+ if(M.e.tax)S.tax=P("tax");
+ const bf=M.e["beo.from"]?P("beo.from"):null;if(bf===null)delete S.beo.from;else S.beo.from=bf;
+ if(M.e["set.wage"]&&typeof P("set.wage")==="number")S.set.wage=P("set.wage");
+}
+const syImgKeys=()=>{const o=new Set(),w=x=>{if(Array.isArray(x))x.forEach(w);else if(x&&typeof x==="object")Object.keys(x).forEach(k=>{if(k==="imgs"&&Array.isArray(x[k]))x[k].forEach(v=>{if(typeof v==="string")o.add(v)});else w(x[k])})};
+ SY_ARR.filter(k=>k!=="theatres").forEach(k=>w(S[k]));return o};
+const syImgName=k=>"img-"+encodeURIComponent(k)+".txt";
+async function syList(dir){let all=[],pt="";
+ do{const q=encodeURIComponent(`'${dir}' in parents and trashed=false`),r=await (await driveApi(`/drive/v3/files?q=${q}&pageSize=1000&fields=nextPageToken,files(id,name)${pt?"&pageToken="+pt:""}`)).json();all=all.concat(r.files||[]);pt=r.nextPageToken||""}while(pt);
+ return all}
+async function syPut(dir,name,id,body,type){
+ if(id)return driveApi(`/upload/drive/v3/files/${id}?uploadType=media`,{method:"PATCH",headers:{"Content-Type":type},body});
+ const b="pt"+Math.random().toString(36).slice(2);
+ return driveApi("/upload/drive/v3/files?uploadType=multipart&fields=id",{method:"POST",headers:{"Content-Type":"multipart/related; boundary="+b},
+  body:`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name,parents:[dir]})}\r\n--${b}\r\nContent-Type: ${type}\r\n\r\n${body}\r\n--${b}--`})}
+const syDevName=()=>{const u=navigator.userAgent,t=/iPad/.test(u)||(/Macintosh/.test(u)&&navigator.maxTouchPoints>1)?"iPad":/iPhone/.test(u)?"iPhone":/Android/.test(u)?"Android":/Windows/.test(u)?"Windows":/Mac/.test(u)?"Mac":"Eszköz";
+ return t+((matchMedia("(display-mode: standalone)").matches||navigator.standalone)?" · app":" · böngésző")};
+let syBusy=false,syAgain=false,syT=null;
+async function syRun(mode){
+ if(syBusy){syAgain=true;return false}
+ if(!SY.on||!DR.on||!driveHasTok())return false;
+ syBusy=true;
+ try{
+  const dir=await driveDir(true),all=await syList(dir),sf=all.find(f=>f.name===SYF);
+  let Rm={};if(sf)Rm=await (await driveApi(`/drive/v3/files/${sf.id}?alt=media`)).json();
+  if(!Rm||typeof Rm!=="object")Rm={};
+  const M=mode==="replace"?{e:Rm.e||{},d:Rm.d||{}}:syMerge(Rm);
+  const before=JSON.stringify(S);syApply(M);const changed=JSON.stringify(S)!==before;
+  /* hiányzó képek: le a Drive-ról, fel a Drive-ra */
+  const have=new Map(all.filter(f=>f.name.startsWith("img-")).map(f=>[f.name,f.id])),loc=new Set(await idb("readonly",st=>st.getAllKeys())||[]);
+  for(const k of syImgKeys()){const nm=syImgName(k);
+   if(loc.has(k)&&!have.has(nm)){const v=await imgGet(k);if(v)await syPut(dir,nm,null,v,"text/plain")}
+   else if(!loc.has(k)&&have.has(nm)){const v=await (await driveApi(`/drive/v3/files/${have.get(nm)}?alt=media`)).text();if(v.startsWith("data:image/"))await imgPut(k,v)}}
+  const dev=Object.assign({},Rm.dev||{});dev[DR.dev]={n:syDevName(),t:Date.now()};
+  Object.keys(dev).forEach(k=>{if(!dev[k]||Date.now()-dev[k].t>120*864e5)delete dev[k]});
+  await syPut(dir,SYF,sf&&sf.id,JSON.stringify({app:"pocket-theatre-sync",v:1,at:new Date().toISOString(),e:M.e,d:M.d,dev}),"application/json");
+  /* a helyi nyilvántartás a közös állapothoz igazodik */
+  SY.t={};Object.keys(M.e).forEach(k=>{SY.t[k]=M.e[k][0]});SY.d=M.d;SY.h={};const f=syFlat();Object.keys(f).forEach(k=>{SY.h[k]=syHash(f[k])});
+  SY.dev=dev;SY.last=Date.now();SY.pend=false;SY.err="";syStore();
+  if(changed){save();safe(renderMa);if(!$("shx").classList.contains("on")&&!$("dlg").classList.contains("on"))safe(()=>go(navCur()))}
+  return true;
+ }catch(e){if(e.status){driveFail(e);SY.err=driveNote}else SY.err="Nem sikerült elérni a Drive-ot.";syStore();return false}
+ finally{syBusy=false;renderDrive();if(syAgain){syAgain=false;setTimeout(syRun,1000)}}
+}
+/* változás után pár másodperccel magától szinkronizál, ha van érvényes hozzáférés; ha nincs, a Ma oldal alján szól */
+syHook=()=>{if(!SY.on)return;clearTimeout(syT);syT=setTimeout(()=>{if(syMark().n){SY.pend=true;syStore();if(driveHasTok()&&navigator.onLine!==false)syRun();else renderDrive()}},2500)};
+function syDue(){return !!(SY.on&&DR.on&&!driveHasTok()&&(SY.pend||Date.now()-(SY.last||0)>30*60000))}
+const syAuto=()=>{if(SY.on&&DR.on&&driveHasTok()&&navigator.onLine!==false&&Date.now()-(SY.last||0)>60000)syRun()};
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")syAuto()});
+setTimeout(syAuto,1500);
+async function syEnable(){
+ await driveEnsure();
+ const dir=await driveDir(true),sf=(await syList(dir)).find(f=>f.name===SYF);let mode="merge";
+ if(sf&&!await ask("Már van szinkronizált adat a Drive-on egy másik eszközödről.\n\nÖsszefésüljem az itt lévőkkel? (Ha nem, választhatod, hogy a Drive-on lévők kerüljenek ide.)","Összefésülés",false)){
+  if(!await ask("A Drive-on lévő adatok kerüljenek ide, az itteniek helyére?\n\nA beállítások, a védett részek és a pultok címei itt maradnak.","Csere"))return;mode="replace"}
+ SY={on:true};syMark(true);syStore();
+ toast(await syRun(mode)?"Szinkron bekapcsolva":SY.err||"A szinkron nem sikerült");
+}
+const syAgo=t=>{const m=Math.round((Date.now()-t)/60000);return m<1?"most":m<60?m+" perce":m<1440?Math.round(m/60)+" órája":new Date(t).toLocaleDateString("hu-HU")};
+function syRender(){
+ const X=document.querySelector("#sx .gsy");if(!X)return;
+ if(!DR.on){X.innerHTML="";return}
+ const dv=Object.entries(SY.dev||{}).sort((a,b)=>b[1].t-a[1].t);
+ X.innerHTML=`<button class="tgr sytg" data-syt><div class="tx"><b>Szinkron az eszközeid között</b><span>${SY.on?esc(SY.err||(SY.last?"Utoljára: "+syAgo(SY.last):"Még nem futott")):"Telefon, iPad és web ugyanazzal a Drive-val"}</span></div><i class="tg${SY.on?" on":""}"></i></button>`
+  +(SY.on?`<div class="syd"><div class="syh">Csatlakozott eszközök · ${dv.length}</div>${dv.map(([id,d])=>`<div class="syr"><b>${esc(d.n||"Eszköz")}${id===DR.dev?" <em>ez az eszköz</em>":""}</b><span>${syAgo(d.t)}</span></div>`).join("")}
+   <button class="btn2 sec" data-syn style="margin:10px 0 0">Szinkron most</button>
+   <p class="syi">Nem kerül át: a beállítások, a védett részek, a pultok címei és a jelszavak. A Google-hozzáférés óránként lejár, utána a Ma oldal alján egy koppintással frissül.</p></div>`:"");
+}
+document.addEventListener("click",e=>{
+ if(e.target.closest("#sx [data-syt]")){
+  if(SY.on){ask("Kikapcsolod a szinkront ezen az eszközön?\n\nAz adatok itt és a Drive-on is megmaradnak.","Kikapcsolás").then(ok=>{if(ok){SY={};syStore();renderDrive()}})}
+  else driveRun(null,"Szinkron bekapcsolása…",syEnable);return}
+ if(e.target.closest("#sx [data-syn]"))driveRun(e.target.closest("[data-syn]"),"Szinkron…",async()=>{await driveEnsure();toast(await syRun()?"Szinkron kész":SY.err||"A szinkron nem sikerült")});
+});
+
 setInterval(renderDrive,600000);
 driveStore();renderDrive();
 /* a Google-szkript előtöltése (hogy a koppintásra rögtön nyílhasson a bejelentkezés) ne az indulással versenyezzen */
@@ -1962,12 +2080,14 @@ function curSt(){const t=curT();return t?t.stages.find(s=>String(s.id)===$("xs")
 function renderPatch2(){
  const X=$("pxx");if(!X)return;
  if(!X.dataset.init){X.dataset.init=1;
-  X.innerHTML=`<div id="plk"></div><button class="loc" data-ploc></button><div class="srch">${SVG("i-search")}</div><div id="pbody"></div>`;
+  X.innerHTML=`<div id="plk"></div><div id="pseg"></div><div class="srch">${SVG("i-search")}</div><div id="pbody"></div>`;
   X.querySelector(".srch").appendChild($("pq"));$("pq").placeholder="Név, típus vagy cím (pl. 10.1)";
   const lk=document.querySelector('#v-patch [data-tlock="patch"]');if(lk)$("plk").appendChild(lk);
  }
  const t=curT(),st=curSt(),q=$("pq").value.trim().toLowerCase();
- X.querySelector("[data-ploc]").innerHTML=t?`${esc(t.n)} <span>›</span> ${esc(st?st.n:"nincs színpad")} ${SVG("i-chev")}`:`Színház választása ${SVG("i-chev")}`;
+ /* fent: színházválasztó és alatta a színház színpadjai; a … gomb a kezelést (új, átnevezés, törlés) nyitja */
+ $("pseg").innerHTML=`<div class="seg2">${S.theatres.map(k=>`<button class="${t&&k.id===t.id?"on":""}" data-pst="${k.id}">${esc(k.n)}</button>`).join("")}<button class="mng" data-ploc aria-label="Színházak és színpadok kezelése">${SVG("i-dots")}</button></div>`
+  +(t&&t.stages.length?`<div class="seg2 sm">${t.stages.map(k=>`<button class="${st&&k.id===st.id?"on":""}" data-pss="${k.id}">${esc(k.n)}</button>`).join("")}</div>`:"");
  const B=$("pbody");
  if(!S.theatres.length){B.innerHTML='<p class="hint">Hozz létre egy színházat, vagy tölts be MA2 XML fájlt a + gombbal.</p>';return}
  const row=(x,f,i,sub,hl)=>{const a=fmtP(x.p),ad=hl&&a.startsWith(hl)?`<mark>${esc(a.slice(0,hl.length))}</mark>${esc(a.slice(hl.length))}`:esc(a);
@@ -2035,6 +2155,10 @@ $("pxx").addEventListener("pointerdown",e=>{const g=e.target.closest("[data-pg]"
 $("pxx").addEventListener("click",async e=>{
  if(pxLong){pxLong=false;return}
  if(e.target.closest("[data-ploc]")){patchLocSheet();return}
+ const pst=e.target.closest("[data-pst],[data-pss]");if(pst){const d=pst.dataset;
+  if(d.pst){const t=S.theatres.find(k=>String(k.id)===d.pst);if(t)pickStage(t,t.stages[0])}
+  else{const t=curT(),s2=t&&t.stages.find(k=>String(k.id)===d.pss);if(s2)pickStage(t,s2)}
+  renderPatch();return}
  const g=e.target.closest("[data-pg]");if(g){const k=g.dataset.pg;PO.has(k)?PO.delete(k):PO.add(k);renderPatch2();return}
  const fl=e.target.closest("[data-pfile]");if(fl){const r=findF(fl.dataset.pfile);const n=await askText("Fájl új neve (üresen: nem változik). A fájl törléséhez írd be: TÖRLÉS",r.f.n);if(n===null)return;
   if(n.trim().toUpperCase()==="TÖRLÉS"){if(r.f.b){toast("A beépített fájl nem törölhető");return}r.s.files=r.s.files.filter(x=>x!==r.f)}else if(n.trim())r.f.n=n.trim();save();renderPatch();return}
@@ -2160,7 +2284,7 @@ function renderSet2(){
   const ver=(/Verzió: (v[\d.]+)/.exec($("v-set").innerHTML)||[])[1]||"";X.dataset.ver=ver;
   X.innerHTML=`<div id="sxm"></div>
    <div id="sxs-mentes" hidden>${subHead("Mentés")}
-    <div class="drv" style="margin-top:14px"><div class="dh"><span class="si">${SVG("i-cloud")}</span><div style="flex:1"><b>Google Drive</b><div class="gst"></div></div></div><div class="gl"></div><div class="row2 gb"></div><div class="gx"></div></div>
+    <div class="drv" style="margin-top:14px"><div class="dh"><span class="si">${SVG("i-cloud")}</span><div style="flex:1"><b>Google Drive</b><div class="gst"></div></div></div><div class="gl"></div><div class="row2 gb"></div><div class="gsy"></div><div class="gx"></div></div>
     <div class="sh"><span>Fájlba</span></div>
     <div class="drv"><div style="font-size:14px;color:var(--wtx2);line-height:1.4">Minden adat egy fájlban, a képekkel együtt. Visszatöltéskor a fájl tartalma kerül a mostani adatok helyére.</div><div class="row2 fb"></div></div></div>
    <div id="sxs-ertes" hidden>${subHead("Értesítések")}<div class="hint2 pstm"></div><div class="sg pug"></div></div>
@@ -2186,7 +2310,7 @@ function renderSet2(){
   const h=X.querySelector(".pwh");if(h)h.hidden=![...X.querySelectorAll(".pws")].some(w=>{try{return !!localStorage.getItem(w.dataset.k)}catch(e){return false}})}
  X.querySelectorAll(".pws").forEach(w=>{{let pw=null;try{pw=localStorage.getItem(w.dataset.k)}catch(e){}w.hidden=!pw;if(!pw)w.classList.remove("show");w.querySelector(".pwv").textContent=pw&&w.classList.contains("show")?pw:"••••••••"}});
  X.querySelectorAll(".pug .tgr").forEach(r=>{const c=r.querySelector("input");r.querySelector(".tg").classList.toggle("on",c.checked);r.classList.toggle("dis",c.disabled)});
- const sub=PG["v-set"];["mentes","ertes","vedett","sav","gyors"].forEach(k=>{$("sxs-"+k).hidden=sub!==k});
+ const sub=PG["v-set"];["mentes","ertes","vedett","sav","gyors"].forEach(k=>{$("sxs-"+k).hidden=sub!==k});if(sub==="mentes")safe(syRender);
  if(sub==="gyors"){const nev=k=>esc(document.querySelector(`.mi[data-go="${k}"] b`).textContent);$("qbar").innerHTML=quickIds().map((id,i)=>`<div><label>${i+1}. gomb</label><select data-qi="${i}">${Object.keys(SLOT_NEV).filter(k=>k!=="v-ma").map(k=>`<option value="${k}"${k===id?" selected":""}>${nev(k)}</option>`).join("")}</select></div>`).join("")}$("sxm").hidden=!!sub;
  if(sub)return;
  const gon=$("gdo").style.display!=="none",gl=($("gds").textContent||"").trim().split("\n").pop(),gs=gon?gl:"Nincs csatlakoztatva",pon=document.querySelectorAll("[data-pu]:checked").length,lk=!LOCK[""]()&&!LOCK.map()&&!LOCK.patch()&&!LOCK.vil();
@@ -2496,6 +2620,14 @@ function wnavBuild(){
 function wnavSync(){const N=$("wnav");if(!N)return;const c=navCur();N.querySelectorAll("[data-wn]").forEach(b=>b.classList.toggle("on",b.dataset.wn===c));
  const l=N.querySelector(".wlive span");if(l&&$("rmn"))l.textContent="Remote · "+$("rmn").textContent}
 safe(wnavBuild);
+/* telefonon a kijelölés (fekete pirula) csúszva megy át az alsó menü gombjai között */
+safe(()=>{const sd=document.querySelector(".side");if(!sd)return;const ind=document.createElement("i");ind.id="nind";sd.prepend(ind);
+ const up=()=>{const b=document.body.classList.contains("lopen")?$("mnu"):sd.querySelector("button.on:not(#mnu)");
+  if(!phone.matches||!b||!b.offsetWidth){ind.style.opacity=0;return}
+  ind.style.opacity=1;ind.style.width=b.offsetWidth+"px";ind.style.transform=`translateX(${b.offsetLeft}px)`};
+ new MutationObserver(up).observe(sd,{subtree:true,attributes:true,attributeFilter:["class"]});
+ new MutationObserver(up).observe(document.body,{attributes:true,attributeFilter:["class"]});
+ addEventListener("resize",up);requestAnimationFrame(()=>{ind.style.transition="none";up();ind.offsetWidth;ind.style.transition=""})});
 
 /* indulás a kezdőoldalon (az alsó menü első gombja); a fájl végén áll, mert az oldalak rajzolásához minden fenti rész kell */
 safe(()=>{if(navCur()==="v-console"&&home()!=="v-console")go(home());else{const c=navCur();document.body.classList.toggle("home",c==="v-ma"||c==="v-musor");renderMa()}});
