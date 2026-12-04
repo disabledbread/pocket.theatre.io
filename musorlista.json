@@ -1,13 +1,15 @@
 {
- "frissitve": "2026-12-01T08:35:14Z",
+ "frissitve": "2026-12-04T19:12:04Z",
  "forras": "https://gyoriszinhaz.hu/musor/",
  "honapok": {
   "2026-01": {
    "allapot": "elozetes",
-   "pdf": "https://gyoriszinhaz.hu/wp-content/uploads/2026/11/2027januar-elozetes.pdf",
+   "pdf": "https://gyoriszinhaz.hu/wp-content/uploads/2026/12/2027januar-elozetes1204.pdf",
    "felirat": "Januári előzetes műsor - nyomtatás",
    "kiadva": "2026. november 10.",
-   "modositva": [],
+   "modositva": [
+    "2026. dec. 4."
+   ],
    "sajat_pdf": true
   },
   "2026-11": {
@@ -455,6 +457,15 @@
    }
   ],
   "Nagyszínház": [
+   {
+    "datum": "2026-01-09",
+    "kezdes": "15:00",
+    "cim": "Újévi Operett- és Musicalgála",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": true,
+    "ellenorizendo": false
+   },
    {
     "datum": "2026-01-09",
     "kezdes": "19:00",
@@ -1092,7 +1103,7 @@
     "kezdes": "19:30",
     "cim": "A bárány utolsó megkísértése",
     "alcim": null,
-    "megjegyzes": "bérletszünet",
+    "megjegyzes": "*bemutató",
     "modositott": false,
     "ellenorizendo": false
    },
