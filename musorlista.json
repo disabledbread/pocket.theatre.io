@@ -1,5 +1,5 @@
 {
- "frissitve": "2026-12-04T19:12:04Z",
+ "frissitve": "2026-12-09T17:58:43Z",
  "forras": "https://gyoriszinhaz.hu/musor/",
  "honapok": {
   "2026-01": {
@@ -24,10 +24,13 @@
   },
   "2026-12": {
    "allapot": "vegleges",
-   "pdf": "https://gyoriszinhaz.hu/wp-content/uploads/2026/11/2026-december.pdf",
+   "pdf": "https://gyoriszinhaz.hu/wp-content/uploads/2026/12/2026-december-modositva-1208.pdf",
    "felirat": "Decemberi műsor - nyomtatás",
    "kiadva": "2026. november 10.",
-   "modositva": [],
+   "modositva": [
+    "2026. november 27.",
+    "2026. december 8."
+   ],
    "sajat_pdf": true
   },
   "2027-01": {
@@ -820,7 +823,7 @@
    {
     "datum": "2026-12-05",
     "kezdes": "15:00",
-    "cim": "17. Boogiefeszt",
+    "cim": "18. Boogiefeszt",
     "alcim": "Boogie Show",
     "megjegyzes": "bérletszünet",
     "modositott": false,
@@ -829,7 +832,7 @@
    {
     "datum": "2026-12-05",
     "kezdes": "19:00",
-    "cim": "17. Boogiefeszt",
+    "cim": "18. Boogiefeszt",
     "alcim": "Boogie Show",
     "megjegyzes": "bérletszünet",
     "modositott": false,
@@ -838,7 +841,7 @@
    {
     "datum": "2026-12-05",
     "kezdes": "22:00",
-    "cim": "17. Boogiefeszt",
+    "cim": "18. Boogiefeszt",
     "alcim": "Boogie Afterparty a Csillárszinten",
     "megjegyzes": "bérletszünet",
     "modositott": false,
@@ -1261,15 +1264,6 @@
     "ellenorizendo": false
    },
    {
-    "datum": "2026-12-01",
-    "kezdes": "19:30",
-    "cim": "A nagy füzet",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
     "datum": "2026-12-09",
     "kezdes": "19:30",
     "cim": "Asszony a fronton",
@@ -1282,17 +1276,8 @@
     "datum": "2026-12-10",
     "kezdes": "19:30",
     "cim": "Kovács János felnövekedésee és bukása",
-    "alcim": "RÉV Színház",
+    "alcim": "RÉV Színház előadása",
     "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-12-19",
-    "kezdes": "19:30",
-    "cim": "A bárány utolsó megkísértése",
-    "alcim": null,
-    "megjegyzes": "bemutató",
     "modositott": false,
     "ellenorizendo": false
    }
@@ -1313,15 +1298,6 @@
     "cim": "Asszony a fronton",
     "alcim": "Petőfi Kulturális Program",
     "megjegyzes": "Rajka, Faluház",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-12-10",
-    "kezdes": "18:00",
-    "cim": "Hárman a padon",
-    "alcim": "Petőfi Kulturális Program",
-    "megjegyzes": null,
     "modositott": false,
     "ellenorizendo": false
    }
