@@ -1,23 +1,7 @@
 {
- "frissitve": "2026-12-11T03:35:08Z",
+ "frissitve": "2026-12-13T13:37:52Z",
  "forras": "https://gyoriszinhaz.hu/musor/",
  "honapok": {
-  "2026-01": {
-   "allapot": "vegleges",
-   "pdf": "https://gyoriszinhaz.hu/wp-content/uploads/2026/12/2027januar.pdf",
-   "felirat": "Januári műsor - nyomtatás",
-   "kiadva": "2026. december 10.",
-   "modositva": [],
-   "sajat_pdf": true
-  },
-  "2026-02": {
-   "allapot": "elozetes",
-   "pdf": "https://gyoriszinhaz.hu/wp-content/uploads/2026/12/2027-febr-elozetes.pdf",
-   "felirat": "Februári előzetes műsor - nyomtatás",
-   "kiadva": "2026. december. 10.",
-   "modositva": [],
-   "sajat_pdf": true
-  },
   "2026-11": {
    "allapot": "vegleges",
    "pdf": "https://gyoriszinhaz.hu/wp-content/uploads/2026/11/2026-november-modositott-1030.pdf",
@@ -40,295 +24,24 @@
    "sajat_pdf": true
   },
   "2027-01": {
-   "allapot": "elozetes",
-   "pdf": "https://gyoriszinhaz.hu/wp-content/uploads/2026/10/2026-dec-elozetes-1.pdf",
-   "felirat": "Decemberi előzetes műsor - nyomtatás",
-   "kiadva": "2026. okt. 9..",
+   "allapot": "vegleges",
+   "pdf": "https://gyoriszinhaz.hu/wp-content/uploads/2026/12/2027januar.pdf",
+   "felirat": "Januári műsor - nyomtatás",
+   "kiadva": "2026. december 10.",
    "modositva": [],
-   "sajat_pdf": false
+   "sajat_pdf": true
+  },
+  "2027-02": {
+   "allapot": "elozetes",
+   "pdf": "https://gyoriszinhaz.hu/wp-content/uploads/2026/12/2027-febr-elozetes.pdf",
+   "felirat": "Februári előzetes műsor - nyomtatás",
+   "kiadva": "2026. december. 10.",
+   "modositva": [],
+   "sajat_pdf": true
   }
  },
  "szinpadok": {
   "Nagyszínház": [
-   {
-    "datum": "2026-01-02",
-    "kezdes": "19:00",
-    "cim": "Fröccs",
-    "alcim": null,
-    "megjegyzes": "Kisfaludy",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-03",
-    "kezdes": "15:00",
-    "cim": "Fröccs",
-    "alcim": "dedikálás és közönségtalálkozó az előcsarnokban Nagy Balázzsal",
-    "megjegyzes": "Sipka",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-05",
-    "kezdes": "17:00",
-    "cim": "Anna Karenina",
-    "alcim": null,
-    "megjegyzes": "Gáti",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-06",
-    "kezdes": "17:00",
-    "cim": "Anna Karenina",
-    "alcim": null,
-    "megjegyzes": "Radnóti",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-07",
-    "kezdes": "19:00",
-    "cim": "Fröccs",
-    "alcim": null,
-    "megjegyzes": "Déryné",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-09",
-    "kezdes": "15:00",
-    "cim": "Újévi Operett- és Musicalgála",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-09",
-    "kezdes": "19:00",
-    "cim": "Újévi Operett- és Musicalgála",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-10",
-    "kezdes": "15:00",
-    "cim": "Újévi Operett- és Musicalgála",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-10",
-    "kezdes": "19:00",
-    "cim": "Újévi Operett- és Musicalgála",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-11",
-    "kezdes": "19:00",
-    "cim": "Közös hang",
-    "alcim": "Nagy Balázs beszélgetése Bede-Fazekas Csabával",
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-13",
-    "kezdes": "19:00",
-    "cim": "Az üvegcipő",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-14",
-    "kezdes": "11:00",
-    "cim": "Fröccs",
-    "alcim": null,
-    "megjegyzes": null,
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-14",
-    "kezdes": "19:00",
-    "cim": "Fröccs",
-    "alcim": null,
-    "megjegyzes": "Simon Kázmér",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-15",
-    "kezdes": "11:00",
-    "cim": "Fröccs",
-    "alcim": null,
-    "megjegyzes": null,
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-15",
-    "kezdes": "19:00",
-    "cim": "Fröccs",
-    "alcim": null,
-    "megjegyzes": "Várady",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-16",
-    "kezdes": "19:00",
-    "cim": "Anna Karenina",
-    "alcim": null,
-    "megjegyzes": "Somlai",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-17",
-    "kezdes": "15:00",
-    "cim": "Anna Karenina",
-    "alcim": "dedikálás és közönségtalálkozó az előcsarnokban Nagy Balázzsal",
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-19",
-    "kezdes": "19:00",
-    "cim": "Tiszta forrás - Bolero",
-    "alcim": "a Győri Balett előadása",
-    "megjegyzes": "Markó-Gombár bérlet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-20",
-    "kezdes": "19:00",
-    "cim": "Marica grófnő",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-21",
-    "kezdes": "19:00",
-    "cim": "Rudolf",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-22",
-    "kezdes": "19:00",
-    "cim": "Fröccs",
-    "alcim": null,
-    "megjegyzes": "Gárdonyi",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-23",
-    "kezdes": "19:00",
-    "cim": "Fröccs",
-    "alcim": "utolsó bérletes előadás",
-    "megjegyzes": "Csengery",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-24",
-    "kezdes": "11:00",
-    "cim": "Szaffi",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-30",
-    "kezdes": "19:00",
-    "cim": "Rokonok",
-    "alcim": null,
-    "megjegyzes": "Premier",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-31",
-    "kezdes": "15:00",
-    "cim": "Rokonok",
-    "alcim": null,
-    "megjegyzes": "Sipka",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-02-06",
-    "kezdes": "15:00",
-    "cim": "Anna Karenina",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-02-07",
-    "kezdes": "11:00",
-    "cim": "A padlás",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-02-09",
-    "kezdes": "18:30",
-    "cim": "Csobolyó Néptáncegyüttes 35 éves jubileumi gálaműsora",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-02-14",
-    "kezdes": "19:00",
-    "cim": "Rudolf",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-02-18",
-    "kezdes": "19:00",
-    "cim": "Tanulmány a nőkről",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-02-27",
-    "kezdes": "19:00",
-    "cim": "Az üvegcipő",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
    {
     "datum": "2026-11-03",
     "kezdes": "10:00",
@@ -825,6 +538,60 @@
     "ellenorizendo": false
    },
    {
+    "datum": "2027-01-02",
+    "kezdes": "19:00",
+    "cim": "Fröccs",
+    "alcim": null,
+    "megjegyzes": "Kisfaludy",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-03",
+    "kezdes": "15:00",
+    "cim": "Fröccs",
+    "alcim": "dedikálás és közönségtalálkozó az előcsarnokban Nagy Balázzsal",
+    "megjegyzes": "Sipka",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-05",
+    "kezdes": "17:00",
+    "cim": "Anna Karenina",
+    "alcim": null,
+    "megjegyzes": "Gáti",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-06",
+    "kezdes": "17:00",
+    "cim": "Anna Karenina",
+    "alcim": null,
+    "megjegyzes": "Radnóti",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-07",
+    "kezdes": "19:00",
+    "cim": "Fröccs",
+    "alcim": null,
+    "megjegyzes": "Déryné",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-09",
+    "kezdes": "15:00",
+    "cim": "Újévi Operett- és Musicalgála",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
     "datum": "2027-01-09",
     "kezdes": "19:00",
     "cim": "Újévi Operett- és Musicalgála",
@@ -850,306 +617,207 @@
     "megjegyzes": "bérletszünet",
     "modositott": false,
     "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-11",
+    "kezdes": "19:00",
+    "cim": "Közös hang",
+    "alcim": "Nagy Balázs beszélgetése Bede-Fazekas Csabával",
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-13",
+    "kezdes": "19:00",
+    "cim": "Az üvegcipő",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-14",
+    "kezdes": "11:00",
+    "cim": "Fröccs",
+    "alcim": null,
+    "megjegyzes": null,
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-14",
+    "kezdes": "19:00",
+    "cim": "Fröccs",
+    "alcim": null,
+    "megjegyzes": "Simon Kázmér",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-15",
+    "kezdes": "11:00",
+    "cim": "Fröccs",
+    "alcim": null,
+    "megjegyzes": null,
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-15",
+    "kezdes": "19:00",
+    "cim": "Fröccs",
+    "alcim": null,
+    "megjegyzes": "Várady",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-16",
+    "kezdes": "19:00",
+    "cim": "Anna Karenina",
+    "alcim": null,
+    "megjegyzes": "Somlai",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-17",
+    "kezdes": "15:00",
+    "cim": "Anna Karenina",
+    "alcim": "dedikálás és közönségtalálkozó az előcsarnokban Nagy Balázzsal",
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-19",
+    "kezdes": "19:00",
+    "cim": "Tiszta forrás - Bolero",
+    "alcim": "a Győri Balett előadása",
+    "megjegyzes": "Markó-Gombár bérlet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-20",
+    "kezdes": "19:00",
+    "cim": "Marica grófnő",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-21",
+    "kezdes": "19:00",
+    "cim": "Rudolf",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-22",
+    "kezdes": "19:00",
+    "cim": "Fröccs",
+    "alcim": null,
+    "megjegyzes": "Gárdonyi",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-23",
+    "kezdes": "19:00",
+    "cim": "Fröccs",
+    "alcim": "utolsó bérletes előadás",
+    "megjegyzes": "Csengery",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-24",
+    "kezdes": "11:00",
+    "cim": "Szaffi",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-30",
+    "kezdes": "19:00",
+    "cim": "Rokonok",
+    "alcim": null,
+    "megjegyzes": "Premier",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-31",
+    "kezdes": "15:00",
+    "cim": "Rokonok",
+    "alcim": null,
+    "megjegyzes": "Sipka",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-06",
+    "kezdes": "15:00",
+    "cim": "Anna Karenina",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-07",
+    "kezdes": "11:00",
+    "cim": "A padlás",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-09",
+    "kezdes": "18:30",
+    "cim": "Csobolyó Néptáncegyüttes 35 éves jubileumi gálaműsora",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-14",
+    "kezdes": "19:00",
+    "cim": "Rudolf",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-18",
+    "kezdes": "19:00",
+    "cim": "Tanulmány a nőkről",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-27",
+    "kezdes": "19:00",
+    "cim": "Az üvegcipő",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
    }
   ],
   "Kisfaludy terem": [
-   {
-    "datum": "2026-01-02",
-    "kezdes": "19:00",
-    "cim": "Még egy kört mindenkinek",
-    "alcim": null,
-    "megjegyzes": "Csengery D",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-03",
-    "kezdes": "15:00",
-    "cim": "Még egy kört mindenkinek",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-06",
-    "kezdes": "12:00",
-    "cim": "Édes Anna",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-06",
-    "kezdes": "19:00",
-    "cim": "Még egy kört mindenkinek",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-07",
-    "kezdes": "10:00",
-    "cim": "Jancsi és Juliska",
-    "alcim": null,
-    "megjegyzes": "Sulibérlet R",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-07",
-    "kezdes": "12:30",
-    "cim": "Jancsi és Juliska",
-    "alcim": null,
-    "megjegyzes": "Sulibérlet O",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-09",
-    "kezdes": "11:00",
-    "cim": "Tom Sawyer kalandjai",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-09",
-    "kezdes": "19:00",
-    "cim": "Boeing, Boeing",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-14",
-    "kezdes": "10:00",
-    "cim": "Jancsi és Juliska",
-    "alcim": null,
-    "megjegyzes": "Sulibérlet K",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-14",
-    "kezdes": "12:30",
-    "cim": "Jancsi és Juliska",
-    "alcim": null,
-    "megjegyzes": "Sulibérlet G",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-15",
-    "kezdes": "10:00",
-    "cim": "Jancsi és Juliska",
-    "alcim": null,
-    "megjegyzes": "Sulibérlet P",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-15",
-    "kezdes": "12:30",
-    "cim": "Jancsi és Juliska",
-    "alcim": null,
-    "megjegyzes": "Sulibérlet Q",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-16",
-    "kezdes": "11:00",
-    "cim": "Jancsi és Juliska",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-17",
-    "kezdes": "15:00",
-    "cim": "Még egy kört mindenkinek",
-    "alcim": null,
-    "megjegyzes": "Sipka C",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-19",
-    "kezdes": "19:00",
-    "cim": "Mona",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-20",
-    "kezdes": "17:00",
-    "cim": "Még egy kört mindenkinek",
-    "alcim": null,
-    "megjegyzes": "Radnóti C",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-22",
-    "kezdes": "19:00",
-    "cim": "Még egy kört mindenkinek",
-    "alcim": null,
-    "megjegyzes": "Várady C",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-23",
-    "kezdes": "19:00",
-    "cim": "Még egy kört mindenkinek",
-    "alcim": null,
-    "megjegyzes": "Somlai C",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-24",
-    "kezdes": "15:00",
-    "cim": "Még egy kört mindenkinek",
-    "alcim": null,
-    "megjegyzes": "Sipka D",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-30",
-    "kezdes": "09:30",
-    "cim": "BoDoBo: Farsangi",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-30",
-    "kezdes": "10:45",
-    "cim": "móka",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-31",
-    "kezdes": "15:00",
-    "cim": "Marimama",
-    "alcim": "Járai Máté előadása",
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-31",
-    "kezdes": "19:00",
-    "cim": "Marimama",
-    "alcim": "Járai Máté előadása",
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-02-04",
-    "kezdes": "10:00",
-    "cim": "Édes Anna",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-02-04",
-    "kezdes": "12:00",
-    "cim": "Édes Anna",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-02-06",
-    "kezdes": "11:00",
-    "cim": "Jancsi és Juliska",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-02-06",
-    "kezdes": "19:00",
-    "cim": "Még egy kört mindenkinek",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-02-13",
-    "kezdes": "19:00",
-    "cim": "Hippolyt, a lakáj",
-    "alcim": null,
-    "megjegyzes": "bemutató",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-02-21",
-    "kezdes": "11:00",
-    "cim": "Tom Sawyer kalandjai",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-02-21",
-    "kezdes": "19:00",
-    "cim": "Boeing, Boeing",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-02-23",
-    "kezdes": "19:00",
-    "cim": "Mona",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-02-24",
-    "kezdes": "19:00",
-    "cim": "Hippolyt, a lakáj",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-02-28",
-    "kezdes": "19:00",
-    "cim": "Még egy kört mindenkinek",
-    "alcim": null,
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
    {
     "datum": "2026-11-03",
     "kezdes": "19:00",
@@ -1491,126 +1159,306 @@
     "megjegyzes": "bérletszünet",
     "modositott": false,
     "ellenorizendo": false
-   }
-  ],
-  "Padlásszínház": [
+   },
    {
-    "datum": "2026-01-12",
-    "kezdes": "19:30",
-    "cim": "A nagy füzet",
+    "datum": "2027-01-02",
+    "kezdes": "19:00",
+    "cim": "Még egy kört mindenkinek",
+    "alcim": null,
+    "megjegyzes": "Csengery D",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-03",
+    "kezdes": "15:00",
+    "cim": "Még egy kört mindenkinek",
     "alcim": null,
     "megjegyzes": "bérletszünet",
     "modositott": false,
     "ellenorizendo": false
    },
    {
-    "datum": "2026-01-15",
-    "kezdes": "19:30",
-    "cim": "A bárány utolsó megkísértése",
+    "datum": "2027-01-06",
+    "kezdes": "12:00",
+    "cim": "Édes Anna",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-06",
+    "kezdes": "19:00",
+    "cim": "Még egy kört mindenkinek",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-07",
+    "kezdes": "10:00",
+    "cim": "Jancsi és Juliska",
+    "alcim": null,
+    "megjegyzes": "Sulibérlet R",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-07",
+    "kezdes": "12:30",
+    "cim": "Jancsi és Juliska",
+    "alcim": null,
+    "megjegyzes": "Sulibérlet O",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-09",
+    "kezdes": "11:00",
+    "cim": "Tom Sawyer kalandjai",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-09",
+    "kezdes": "19:00",
+    "cim": "Boeing, Boeing",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-14",
+    "kezdes": "10:00",
+    "cim": "Jancsi és Juliska",
+    "alcim": null,
+    "megjegyzes": "Sulibérlet K",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-14",
+    "kezdes": "12:30",
+    "cim": "Jancsi és Juliska",
+    "alcim": null,
+    "megjegyzes": "Sulibérlet G",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-15",
+    "kezdes": "10:00",
+    "cim": "Jancsi és Juliska",
+    "alcim": null,
+    "megjegyzes": "Sulibérlet P",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-15",
+    "kezdes": "12:30",
+    "cim": "Jancsi és Juliska",
+    "alcim": null,
+    "megjegyzes": "Sulibérlet Q",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-16",
+    "kezdes": "11:00",
+    "cim": "Jancsi és Juliska",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-17",
+    "kezdes": "15:00",
+    "cim": "Még egy kört mindenkinek",
+    "alcim": null,
+    "megjegyzes": "Sipka C",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-19",
+    "kezdes": "19:00",
+    "cim": "Mona",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-20",
+    "kezdes": "17:00",
+    "cim": "Még egy kört mindenkinek",
+    "alcim": null,
+    "megjegyzes": "Radnóti C",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-22",
+    "kezdes": "19:00",
+    "cim": "Még egy kört mindenkinek",
+    "alcim": null,
+    "megjegyzes": "Várady C",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-23",
+    "kezdes": "19:00",
+    "cim": "Még egy kört mindenkinek",
+    "alcim": null,
+    "megjegyzes": "Somlai C",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-24",
+    "kezdes": "15:00",
+    "cim": "Még egy kört mindenkinek",
+    "alcim": null,
+    "megjegyzes": "Sipka D",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-30",
+    "kezdes": "09:30",
+    "cim": "BoDoBo: Farsangi",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-30",
+    "kezdes": "10:45",
+    "cim": "móka",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-31",
+    "kezdes": "15:00",
+    "cim": "Marimama",
+    "alcim": "Járai Máté előadása",
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-31",
+    "kezdes": "19:00",
+    "cim": "Marimama",
+    "alcim": "Járai Máté előadása",
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-04",
+    "kezdes": "10:00",
+    "cim": "Édes Anna",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-04",
+    "kezdes": "12:00",
+    "cim": "Édes Anna",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-06",
+    "kezdes": "11:00",
+    "cim": "Jancsi és Juliska",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-06",
+    "kezdes": "19:00",
+    "cim": "Még egy kört mindenkinek",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-13",
+    "kezdes": "19:00",
+    "cim": "Hippolyt, a lakáj",
     "alcim": null,
     "megjegyzes": "bemutató",
     "modositott": false,
     "ellenorizendo": false
    },
    {
-    "datum": "2026-01-17",
-    "kezdes": "19:30",
-    "cim": "Szorongó vigyorgó",
-    "alcim": "Posonyi Takács László előadása",
-    "megjegyzes": null,
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-19",
-    "kezdes": "19:30",
-    "cim": "152 lépés Auschwitz felé",
-    "alcim": "Karácsony Gergely előadása",
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-23",
-    "kezdes": "19:30",
-    "cim": "Ernie, Hem, Papa",
-    "alcim": "Sárközi József előadása",
-    "megjegyzes": null,
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-26",
-    "kezdes": "19:30",
-    "cim": "Irina",
-    "alcim": "a RÉV Színház előadása",
-    "megjegyzes": null,
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-01-29",
-    "kezdes": "19:30",
-    "cim": "Asszony a fronton",
-    "alcim": null,
-    "megjegyzes": null,
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-02-02",
-    "kezdes": "19:30",
-    "cim": "A nagy füzet",
-    "alcim": null,
-    "megjegyzes": null,
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-02-04",
-    "kezdes": "19:30",
-    "cim": "A bárány utolsó megkísértése",
+    "datum": "2027-02-21",
+    "kezdes": "11:00",
+    "cim": "Tom Sawyer kalandjai",
     "alcim": null,
     "megjegyzes": "bérletszünet",
     "modositott": false,
     "ellenorizendo": false
    },
    {
-    "datum": "2026-02-07",
-    "kezdes": "19:30",
-    "cim": "152 lépés Auschwitz felé",
-    "alcim": "Karácsony Gergely előadása",
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-02-14",
-    "kezdes": "19:30",
-    "cim": "Ernie, Hem, Papa",
-    "alcim": "Sárközi József előadása",
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-02-18",
-    "kezdes": "19:30",
-    "cim": "Szorongó vigyorgó",
-    "alcim": "Posonyi Takács László előadása",
-    "megjegyzes": "bérletszünet",
-    "modositott": false,
-    "ellenorizendo": false
-   },
-   {
-    "datum": "2026-02-24",
-    "kezdes": "19:30",
-    "cim": "Asszony a fronton",
+    "datum": "2027-02-21",
+    "kezdes": "19:00",
+    "cim": "Boeing, Boeing",
     "alcim": null,
     "megjegyzes": "bérletszünet",
     "modositott": false,
     "ellenorizendo": false
    },
+   {
+    "datum": "2027-02-23",
+    "kezdes": "19:00",
+    "cim": "Mona",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-24",
+    "kezdes": "19:00",
+    "cim": "Hippolyt, a lakáj",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-28",
+    "kezdes": "19:00",
+    "cim": "Még egy kört mindenkinek",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   }
+  ],
+  "Padlásszínház": [
    {
     "datum": "2026-11-04",
     "kezdes": "19:30",
@@ -1742,6 +1590,123 @@
     "kezdes": "19:30",
     "cim": "Kovács János felnövekedésee és bukása",
     "alcim": "RÉV Színház előadása",
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-12",
+    "kezdes": "19:30",
+    "cim": "A nagy füzet",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-15",
+    "kezdes": "19:30",
+    "cim": "A bárány utolsó megkísértése",
+    "alcim": null,
+    "megjegyzes": "bemutató",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-17",
+    "kezdes": "19:30",
+    "cim": "Szorongó vigyorgó",
+    "alcim": "Posonyi Takács László előadása",
+    "megjegyzes": null,
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-19",
+    "kezdes": "19:30",
+    "cim": "152 lépés Auschwitz felé",
+    "alcim": "Karácsony Gergely előadása",
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-23",
+    "kezdes": "19:30",
+    "cim": "Ernie, Hem, Papa",
+    "alcim": "Sárközi József előadása",
+    "megjegyzes": null,
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-26",
+    "kezdes": "19:30",
+    "cim": "Irina",
+    "alcim": "a RÉV Színház előadása",
+    "megjegyzes": null,
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-01-29",
+    "kezdes": "19:30",
+    "cim": "Asszony a fronton",
+    "alcim": null,
+    "megjegyzes": null,
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-02",
+    "kezdes": "19:30",
+    "cim": "A nagy füzet",
+    "alcim": null,
+    "megjegyzes": null,
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-04",
+    "kezdes": "19:30",
+    "cim": "A bárány utolsó megkísértése",
+    "alcim": null,
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-07",
+    "kezdes": "19:30",
+    "cim": "152 lépés Auschwitz felé",
+    "alcim": "Karácsony Gergely előadása",
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-14",
+    "kezdes": "19:30",
+    "cim": "Ernie, Hem, Papa",
+    "alcim": "Sárközi József előadása",
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-18",
+    "kezdes": "19:30",
+    "cim": "Szorongó vigyorgó",
+    "alcim": "Posonyi Takács László előadása",
+    "megjegyzes": "bérletszünet",
+    "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-24",
+    "kezdes": "19:30",
+    "cim": "Asszony a fronton",
+    "alcim": null,
     "megjegyzes": "bérletszünet",
     "modositott": false,
     "ellenorizendo": false
