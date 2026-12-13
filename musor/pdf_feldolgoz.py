@@ -113,7 +113,12 @@ def feldolgoz(pdf):
     honap = min((w for w in szavak if w[4] in HONAPOK), key=lambda w: w[1])[4]
     kiadva = re.search(r'kiadva:\s*([^\n]+)', fejszoveg)
     modositva = re.findall(r'módosítva:\s*([^\n]+)', fejszoveg)
-    ev = int(re.search(r'(\d{4})\.', kiadva[1])[1])  # a kiadás éve; ha a hónap korábbi, a következő év
+    ev = int(re.search(r'(\d{4})\.', kiadva[1])[1])  # a kiadás éve
+    # Ha a műsor hónapja jóval a kiadás hónapja előtt van (pl. decemberben kiadott januári műsor), az a következő év
+    kh = re.search(r'\d{4}\.\s*([^\W\d_]+)', kiadva[1])
+    kh = next((n for nev, n in HONAPOK.items() if kh and nev.lower().startswith(kh[1].lower()[:3])), None)
+    if kh and HONAPOK[honap] < kh - 6:
+        ev += 1
     tabla = page.find_tables().tables[0]
     oszlopok = None
     aktualis, nap = HONAPOK[honap], None
