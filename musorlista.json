@@ -1,5 +1,5 @@
 {
- "frissitve": "2026-12-13T13:37:52Z",
+ "frissitve": "2026-12-16T00:27:48Z",
  "forras": "https://gyoriszinhaz.hu/musor/",
  "honapok": {
   "2026-11": {
@@ -33,10 +33,12 @@
   },
   "2027-02": {
    "allapot": "elozetes",
-   "pdf": "https://gyoriszinhaz.hu/wp-content/uploads/2026/12/2027-febr-elozetes.pdf",
+   "pdf": "https://gyoriszinhaz.hu/wp-content/uploads/2026/12/2027-febr-elozetes1215.pdf",
    "felirat": "Februári előzetes műsor - nyomtatás",
    "kiadva": "2026. december. 10.",
-   "modositva": [],
+   "modositva": [
+    "2026. december 15."
+   ],
    "sajat_pdf": true
   }
  },
@@ -809,11 +811,11 @@
    },
    {
     "datum": "2027-02-27",
-    "kezdes": "19:00",
+    "kezdes": "15:00",
     "cim": "Az üvegcipő",
     "alcim": null,
     "megjegyzes": "bérletszünet",
-    "modositott": false,
+    "modositott": true,
     "ellenorizendo": false
    }
   ],
@@ -1413,6 +1415,51 @@
     "ellenorizendo": false
    },
    {
+    "datum": "2027-02-16",
+    "kezdes": "10:30",
+    "cim": "Tóth Ilona emlékére'56",
+    "alcim": "a Győri Balett",
+    "megjegyzes": "bérletszünet",
+    "modositott": true,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-16",
+    "kezdes": "13:00",
+    "cim": "Tóth Ilona emlékére'56",
+    "alcim": "a Győri Balett",
+    "megjegyzes": "bérletszünet",
+    "modositott": true,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-17",
+    "kezdes": "11:00",
+    "cim": "Tóth Ilona emlékére'56",
+    "alcim": "a Győri Balett",
+    "megjegyzes": "bérletszünet",
+    "modositott": true,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-18",
+    "kezdes": "11:00",
+    "cim": "Tóth Ilona emlékére'56",
+    "alcim": "a Győri Balett",
+    "megjegyzes": "bérletszünet",
+    "modositott": true,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-18",
+    "kezdes": "19:00",
+    "cim": "Tóth Ilona emlékére'56",
+    "alcim": "a Győri Balett",
+    "megjegyzes": "bérletszünet",
+    "modositott": true,
+    "ellenorizendo": false
+   },
+   {
     "datum": "2027-02-21",
     "kezdes": "11:00",
     "cim": "Tom Sawyer kalandjai",
@@ -1700,6 +1747,15 @@
     "alcim": "Posonyi Takács László előadása",
     "megjegyzes": "bérletszünet",
     "modositott": false,
+    "ellenorizendo": false
+   },
+   {
+    "datum": "2027-02-23",
+    "kezdes": "19:30",
+    "cim": "Belém égsz",
+    "alcim": "a RÉV Színház előadása",
+    "megjegyzes": "bérletszünet",
+    "modositott": true,
     "ellenorizendo": false
    },
    {
